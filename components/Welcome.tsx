@@ -69,7 +69,7 @@ export default function Welcome() {
   const [phase, setPhase] = useState<"idle" | "show" | "leaving" | "done">(
     "idle"
   );
-  const [petalStyle, setPetalStyle] = useState<PetalStyle>("glyphs");
+  const [petalStyle, setPetalStyle] = useState<PetalStyle>("pressed");
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const leave = () => {

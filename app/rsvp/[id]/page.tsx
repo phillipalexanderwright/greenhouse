@@ -92,7 +92,7 @@ export default function RsvpPage() {
           )}
 
           {state === "missing" && (
-            <p className="mt-8 font-display text-xl italic text-ink/70">
+            <p className="mt-8 font-display text-xl italic text-ink-muted">
               This invitation seems to have drifted off with the wind. Check
               the link with your host.
             </p>
@@ -103,12 +103,12 @@ export default function RsvpPage() {
               <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight">
                 {dinner.title}
               </h1>
-              <p className="mt-2 font-display text-lg italic text-ink/75">
+              <p className="mt-2 font-display text-lg italic text-ink-muted">
                 {prettyDate(dinner.date)}
                 {dinner.venue ? ` · ${dinner.venue}` : ""}
               </p>
               <div className="mx-auto mt-5 h-px w-24 bg-earth/50" />
-              <p className="mt-5 text-sm leading-relaxed text-ink/70">
+              <p className="mt-5 text-sm leading-relaxed text-ink-muted">
                 Ten guests, each with a plus one. Dinner, flowers, and good
                 company. Bring your second nature.
               </p>
@@ -161,7 +161,7 @@ export default function RsvpPage() {
                   ? "You're in the garden."
                   : "We'll miss you."}
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-ink/70">
+              <p className="mt-3 text-sm leading-relaxed text-ink-muted">
                 {answered === "yes"
                   ? "A seat is set. Details will come from your host. Until then, keep an evening free and an appetite ready."
                   : "Thank you for telling us. The garden will bloom again next month, and we'll save you a seat then."}

@@ -12,7 +12,7 @@ export function petalStyleFromSearch(search: string): PetalStyle {
   const v = new URLSearchParams(search).get("petals");
   return v === "pressed" || v === "ornaments" || v === "glyphs"
     ? v
-    : "glyphs";
+    : "pressed";
 }
 
 export type Lane = {
@@ -123,24 +123,21 @@ export function Petal({
   const rotate = `rotate(${(index * 47) % 360}deg)`;
 
   if (variant === "ornaments") {
-    const url = `url(/ornaments/${ORNAMENTS[index % ORNAMENTS.length]}.svg)`;
+    // Plain images: the cameo and seal cuts carry cream knockouts that a CSS
+    // mask would flatten into solid blobs.
     return (
       <span className={cls} style={{ ...base, width: dim, height: dim }}>
-        <span
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/ornaments/${ORNAMENTS[index % ORNAMENTS.length]}.svg`}
+          alt=""
+          aria-hidden
           style={{
             display: "block",
             width: "100%",
             height: "100%",
-            backgroundColor: color,
+            objectFit: "contain",
             transform: rotate,
-            WebkitMaskImage: url,
-            maskImage: url,
-            WebkitMaskSize: "contain",
-            maskSize: "contain",
-            WebkitMaskRepeat: "no-repeat",
-            maskRepeat: "no-repeat",
-            WebkitMaskPosition: "center",
-            maskPosition: "center",
           }}
         />
       </span>

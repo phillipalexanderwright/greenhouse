@@ -26,30 +26,44 @@ const NAV = [
 
 const PILLARS = [
   {
-    mark: "❀",
+    ornament: "sprig",
     title: "Plants",
     copy: "Living things in your hands. Dried blooms, seeds of ideas, the slow rhythm of things that grow.",
   },
   {
-    mark: "⚘",
+    ornament: "cameo-sprig",
     title: "Spaces",
     copy: "Rooms and tables worth lingering in. Candlelight, paper, clay, and places that ask you to stay a while.",
   },
   {
-    mark: "☙",
+    ornament: "seal-blooms",
     title: "People",
     copy: "Ten strangers become dinner companions. Community built the old way: in person, on purpose.",
   },
 ];
 
 const BOX_ITEMS = [
-  { mark: "✉", title: "Embossed postcards", copy: "Hand drawn, pressed into cream paper, made to be mailed." },
-  { mark: "✿", title: "Dried flowers", copy: "A small bouquet from the season, preserved at its best." },
-  { mark: "✒", title: "A poem", copy: "Something short enough to memorize, good enough to want to." },
-  { mark: "♪", title: "Song of the month", copy: "One song, one playlist. The month's soundtrack." },
-  { mark: "✺", title: "Flash tattoo ideas", copy: "Whimsical little designs, in case you're feeling brave." },
-  { mark: "⚘", title: "Prompts to create", copy: "Invitations to draw, write, plant, and make with your hands." },
+  { ornament: "seal-moth", title: "Embossed postcards", copy: "Hand drawn, pressed into cream paper, made to be mailed." },
+  { ornament: "cameo-tulip", title: "Dried flowers", copy: "A small bouquet from the season, preserved at its best." },
+  { ornament: "acanthus", title: "A poem", copy: "Something short enough to memorize, good enough to want to." },
+  { ornament: "flourish", title: "Song of the month", copy: "One song, one playlist. The month's soundtrack." },
+  { ornament: "star", title: "Flash tattoo ideas", copy: "Whimsical little designs, in case you're feeling brave." },
+  { ornament: "sprig", title: "Prompts to create", copy: "Invitations to draw, write, plant, and make with your hands." },
 ];
+
+// Printer's ornament from the design system. Rendered as an image because the
+// cameo and seal cuts carry cream knockouts that a CSS mask would flatten.
+function Ornament({ name, className = "" }: { name: string; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/ornaments/${name}.svg`}
+      alt=""
+      aria-hidden
+      className={`inline-block object-contain ${className}`}
+    />
+  );
+}
 
 type FormState = "idle" | "saving" | "done" | "error";
 
@@ -97,7 +111,7 @@ export default function LandingPage() {
   const [interest, setInterest] = useState<"box" | "garden" | "both">("both");
   const [note, setNote] = useState("");
   const [form, setForm] = useState<FormState>("idle");
-  const [petalStyle, setPetalStyle] = useState<PetalStyle>("glyphs");
+  const [petalStyle, setPetalStyle] = useState<PetalStyle>("pressed");
 
   useEffect(() => {
     setPetalStyle(petalStyleFromSearch(window.location.search));
@@ -145,7 +159,7 @@ export default function LandingPage() {
               <a
                 key={n.href}
                 href={n.href}
-                className="text-ink/70 transition-colors hover:text-olive-deep"
+                className="text-ink-muted transition-colors hover:text-olive-deep"
               >
                 {n.label}
               </a>
@@ -183,7 +197,10 @@ export default function LandingPage() {
             alt="2N botanical monogram"
             className="ld-in-1 mx-auto h-28 w-28 object-contain sm:h-36 sm:w-36"
           />
-          <p className="ld-in-2 label-caps mt-7">
+          <p
+            className="ld-in-2 label-caps mt-7"
+            style={{ color: "var(--color-mauve)" }}
+          >
             Plants · Spaces · People
           </p>
           <h1 className="ld-in-3 mt-4 font-display text-5xl font-semibold tracking-tight sm:text-7xl">
@@ -191,8 +208,11 @@ export default function LandingPage() {
             <br />
             tomorrow
           </h1>
-          <div className="ld-in-rule mx-auto mt-7 h-px w-40 bg-earth/60 sm:w-56" />
-          <p className="ld-in-4 mx-auto mt-7 max-w-md font-display text-xl italic leading-relaxed text-ink/75 sm:text-2xl">
+          <div className="relative mx-auto mt-7 w-40 sm:w-56">
+            <div className="ld-in-rule h-px w-full bg-earth/60" />
+            <span className="ld-in-4 absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-mauve" />
+          </div>
+          <p className="ld-in-4 mx-auto mt-7 max-w-md font-display text-xl italic leading-relaxed text-ink-muted sm:text-2xl">
             A San Diego studio reconnecting people with real life. Nature,
             art, ritual, and one another.
           </p>
@@ -207,7 +227,7 @@ export default function LandingPage() {
               href="#nature"
               className="gh-press rounded-full border border-earth/50 bg-white/50 px-7 py-2.5 text-sm transition-colors hover:border-olive-deep hover:text-olive-deep"
             >
-              Learn more
+              Look around
             </a>
           </div>
         </div>
@@ -231,7 +251,7 @@ export default function LandingPage() {
               <br />
               It&rsquo;s in your biology.
             </h2>
-            <p className="mx-auto mt-6 max-w-xl leading-relaxed text-ink/70">
+            <p className="mx-auto mt-6 max-w-xl leading-relaxed text-ink-muted">
               In an ever digitalizing world, Second Nature is a quiet
               counterweight. Tangible things made by hand, evenings spent at
               long tables, and small rituals that make life whimsical again.
@@ -244,11 +264,11 @@ export default function LandingPage() {
             {PILLARS.map((p, i) => (
               <Reveal key={p.title} delay={i * 120}>
                 <div className="arch h-full border border-earth/40 bg-white/60 px-6 pb-8 pt-10 shadow-sm">
-                  <div className="gh-sway text-3xl text-olive">{p.mark}</div>
+                  <Ornament name={p.ornament} className="gh-sway h-10 w-10" />
                   <h3 className="mt-4 font-display text-2xl font-semibold">
                     {p.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-ink/70">
+                  <p className="mt-3 text-sm leading-relaxed text-ink-muted">
                     {p.copy}
                   </p>
                 </div>
@@ -271,7 +291,7 @@ export default function LandingPage() {
               <br />
               life whimsical again
             </h2>
-            <p className="mx-auto mt-6 max-w-xl leading-relaxed text-ink/70">
+            <p className="mx-auto mt-6 max-w-xl leading-relaxed text-ink-muted">
               Each month carries a theme, and each box carries it to your
               door. Printed, pressed, dried, and assembled by hand. No two
               months are the same.
@@ -282,11 +302,11 @@ export default function LandingPage() {
             {BOX_ITEMS.map((item, i) => (
               <Reveal key={item.title} delay={(i % 3) * 100}>
                 <div className="gh-card h-full rounded-2xl border border-earth/35 bg-cream px-5 py-6">
-                  <div className="text-2xl text-olive-deep">{item.mark}</div>
+                  <Ornament name={item.ornament} className="h-7 w-7" />
                   <h3 className="mt-3 font-display text-xl font-semibold">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink/65">
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                     {item.copy}
                   </p>
                 </div>
@@ -295,7 +315,7 @@ export default function LandingPage() {
           </div>
 
           <Reveal className="mt-12 text-center">
-            <p className="font-display text-lg italic text-ink/70">
+            <p className="font-display text-lg italic text-ink-muted">
               It also makes a lovely gift, a box that says
               <span className="text-olive-deep">
                 {" "}
@@ -324,7 +344,11 @@ export default function LandingPage() {
                 {Array.from({ length: 10 }).map((_, i) => (
                   <span
                     key={i}
-                    className="gh-seat inline-block h-3.5 w-3.5 rounded-full border border-olive-deep/60 bg-sage"
+                    className={`gh-seat inline-block h-3.5 w-3.5 rounded-full border ${
+                      i % 3 === 1
+                        ? "border-mauve/50 bg-dusty-pink/70"
+                        : "border-olive-deep/60 bg-sage"
+                    }`}
                     style={{ animationDelay: `${i * 0.08}s` }}
                   />
                 ))}
@@ -334,13 +358,13 @@ export default function LandingPage() {
           </Reveal>
 
           <Reveal delay={150}>
-            <p className="mx-auto mt-10 max-w-xl leading-relaxed text-ink/70">
+            <p className="mx-auto mt-10 max-w-xl leading-relaxed text-ink-muted">
               The Garden is our monthly dinner party. Ten invited guests, each
               with a plus one. Twenty people, flowers down the table, a menu
               built around the month&rsquo;s theme. You arrive knowing one
               person and leave knowing twenty.
             </p>
-            <p className="mx-auto mt-5 max-w-xl leading-relaxed text-ink/70">
+            <p className="mx-auto mt-5 max-w-xl leading-relaxed text-ink-muted">
               And it&rsquo;s only the beginning. Ceramics lessons, wine
               tastings, and other excuses to be somewhere real are on the way.
             </p>
@@ -369,7 +393,7 @@ export default function LandingPage() {
                   <h2 className="mt-5 font-display text-3xl font-semibold">
                     You&rsquo;re on the list.
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-ink/70">
+                  <p className="mt-3 text-sm leading-relaxed text-ink-muted">
                     We&rsquo;ll write soon, on paper probably. Until then,
                     keep an evening free and an appetite ready.
                   </p>
@@ -380,7 +404,7 @@ export default function LandingPage() {
                   <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight">
                     Save your seat
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-ink/70">
+                  <p className="mt-3 text-sm leading-relaxed text-ink-muted">
                     Tell us who you are and what calls to you. We&rsquo;ll be
                     in touch about the next box and the next table.
                   </p>
@@ -437,7 +461,7 @@ export default function LandingPage() {
                       {form === "saving" ? "Planting…" : "Count me in"}
                     </button>
                     {form === "error" && (
-                      <p className="text-center text-xs text-ink/60">
+                      <p className="text-center text-xs text-ink-muted">
                         Something wilted. Please try again, or write to us
                         directly.
                       </p>
@@ -452,7 +476,7 @@ export default function LandingPage() {
 
       {/* ——— Footer ——— */}
       <footer className="border-t border-earth/25 px-6 py-10 text-center">
-        <p className="font-display text-lg italic text-ink/70">
+        <p className="font-display text-lg italic text-ink-muted">
           a more natural tomorrow
         </p>
         <p className="label-caps mt-3">
