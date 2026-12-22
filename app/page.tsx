@@ -85,7 +85,7 @@ export default function ThisMonth() {
               <div className="font-display text-3xl font-semibold">
                 {doneItems} / {items.length}
               </div>
-              <p className="mt-1 text-sm text-ink/60">
+              <p className="mt-1 text-sm text-ink-muted">
                 items assembled or shipped
               </p>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-earth/20">
@@ -115,7 +115,7 @@ export default function ThisMonth() {
                     : "No date"
                   : "Not planned"}
               </div>
-              <p className="mt-1 text-sm text-ink/60">
+              <p className="mt-1 text-sm text-ink-muted">
                 {dinner
                   ? `${confirmed} of ${guests.length} guests confirmed · ${dinner.venue || "venue TBD"}`
                   : "no dinner on the books yet"}
@@ -145,14 +145,14 @@ export default function ThisMonth() {
                 {recentDone.map((t, i) => (
                   <li
                     key={t.id}
-                    className="gh-row-in text-sm text-ink/70"
+                    className="gh-row-in text-sm text-ink-muted"
                     style={{ animationDelay: `${i * 60}ms` }}
                   >
                     <span className="text-olive-deep">✓</span>{" "}
                     <span className="line-through decoration-earth/60">
                       {t.title}
                     </span>{" "}
-                    <span className="text-xs text-ink/45">— {t.done_by}</span>
+                    <span className="text-xs text-ink-muted">— {t.done_by}</span>
                   </li>
                 ))}
               </ul>
@@ -162,7 +162,7 @@ export default function ThisMonth() {
           <Card className="lg:col-span-2">
             <div className="mb-3 flex items-center justify-between">
               <div className="label-caps">Your to-dos, {user}</div>
-              <Link href="/todos" className="text-xs underline text-ink/50">
+              <Link href="/todos" className="text-xs underline text-ink-muted">
                 all to-dos →
               </Link>
             </div>
@@ -183,7 +183,7 @@ export default function ThisMonth() {
               </ul>
             )}
             {theirTodos.length > 0 && (
-              <p className="mt-3 text-xs text-ink/45">
+              <p className="mt-3 text-xs text-ink-muted">
                 {theirTodos.length} open for{" "}
                 {user === "Phillip" ? "Hank" : "Phillip"}
               </p>
@@ -193,14 +193,14 @@ export default function ThisMonth() {
           <Card>
             <div className="mb-3 flex items-center justify-between">
               <div className="label-caps">Agents</div>
-              <Link href="/agents" className="text-xs underline text-ink/50">
+              <Link href="/agents" className="text-xs underline text-ink-muted">
                 all agents →
               </Link>
             </div>
             <div className="font-display text-3xl font-semibold">
               {activeAgents.length}
             </div>
-            <p className="mt-1 text-sm text-ink/60">
+            <p className="mt-1 text-sm text-ink-muted">
               active of {data.agents.length} defined
             </p>
           </Card>
@@ -208,7 +208,7 @@ export default function ThisMonth() {
           <Card className="lg:col-span-2">
             <div className="mb-3 flex items-center justify-between">
               <div className="label-caps">Sprouting ideas</div>
-              <Link href="/ideas" className="text-xs underline text-ink/50">
+              <Link href="/ideas" className="text-xs underline text-ink-muted">
                 compost pile →
               </Link>
             </div>
@@ -223,7 +223,7 @@ export default function ThisMonth() {
                     style={{ animationDelay: `${idx * 60}ms` }}
                   >
                     ✿ {i.title}{" "}
-                    <span className="text-xs text-ink/45">— {i.added_by}</span>
+                    <span className="text-xs text-ink-muted">— {i.added_by}</span>
                   </li>
                 ))}
               </ul>
@@ -235,7 +235,7 @@ export default function ThisMonth() {
           <Card className="lg:col-span-3">
             <div className="mb-3 flex items-center justify-between">
               <div className="label-caps">Pollinate this week</div>
-              <Link href="/pollinate" className="text-xs underline text-ink/50">
+              <Link href="/pollinate" className="text-xs underline text-ink-muted">
                 open pollinate →
               </Link>
             </div>
@@ -255,7 +255,7 @@ export default function ThisMonth() {
                   );
                   return (
                     <div key={platform}>
-                      <div className="text-[11px] uppercase tracking-wider text-ink/45">
+                      <div className="text-[11px] uppercase tracking-wider text-ink-muted">
                         {PLATFORM_LABEL[platform]}
                       </div>
                       <div className="font-display text-2xl font-semibold">
@@ -272,20 +272,20 @@ export default function ThisMonth() {
                   );
                 })}
                 <div>
-                  <div className="text-[11px] uppercase tracking-wider text-ink/45">
+                  <div className="text-[11px] uppercase tracking-wider text-ink-muted">
                     Top post · 7d
                   </div>
                   {topPost ? (
                     <div className="text-sm">
                       {topPost.title}
                       {engagementRate(topPost) !== null && (
-                        <span className="ml-2 text-xs text-ink/50">
+                        <span className="ml-2 text-xs text-ink-muted">
                           {fmtPct(engagementRate(topPost)!)} eng.
                         </span>
                       )}
                     </div>
                   ) : (
-                    <div className="text-sm text-ink/45">
+                    <div className="text-sm text-ink-muted">
                       no posts this week
                     </div>
                   )}

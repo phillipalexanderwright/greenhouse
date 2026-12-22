@@ -132,13 +132,13 @@ export default function Welcome() {
           Welcome to The Greenhouse
         </h1>
         <div className="intro-rule mx-auto mt-5 h-px w-40 bg-earth/60 sm:w-56" />
-        <p className="intro-line-2 mt-5 font-display text-lg italic text-ink/75 sm:text-2xl">
+        <p className="intro-line-2 mt-5 font-display text-lg italic text-ink-muted sm:text-2xl">
           where people connect with their second nature
         </p>
         <p className="intro-line-3 label-caps mt-6">
           Plants · Spaces · People
         </p>
-        <p className="intro-hint mt-10 text-[11px] tracking-widest text-ink/35">
+        <p className="intro-hint mt-10 text-[11px] tracking-widest text-ink-muted">
           tap anywhere to enter
         </p>
       </div>

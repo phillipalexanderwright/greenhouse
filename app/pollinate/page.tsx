@@ -92,7 +92,7 @@ function MetricInput({
   const [v, setV] = useState(String(value));
   return (
     <label className="flex flex-col gap-0.5">
-      <span className="text-[10px] uppercase tracking-wider text-ink/45">
+      <span className="text-[10px] uppercase tracking-wider text-ink-muted">
         {label}
       </span>
       <input
@@ -188,7 +188,7 @@ export default function PollinatePage() {
                   <div className="font-display text-3xl font-semibold">
                     {latest ? latest.followers.toLocaleString() : "—"}
                   </div>
-                  <p className="mt-1 text-sm text-ink/60">followers</p>
+                  <p className="mt-1 text-sm text-ink-muted">followers</p>
                 </div>
                 <Sparkline values={series} />
               </div>
@@ -202,16 +202,16 @@ export default function PollinatePage() {
               <div className="font-display text-3xl font-semibold">
                 {er30 !== null ? fmtPct(er30) : "—"}
               </div>
-              <p className="mt-1 text-sm text-ink/60">engagement</p>
+              <p className="mt-1 text-sm text-ink-muted">engagement</p>
             </div>
             <div>
               <div className="font-display text-3xl font-semibold">
                 {saves30 || "—"}
               </div>
-              <p className="mt-1 text-sm text-ink/60">saves</p>
+              <p className="mt-1 text-sm text-ink-muted">saves</p>
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-ink/45">
+          <p className="mt-2 text-[11px] text-ink-muted">
             Saves over followers. People keeping what you made.
           </p>
         </Card>
@@ -332,12 +332,12 @@ function DailyTab() {
             {existing ? "Update this day" : "Log it"}
           </Button>
           {existing && (
-            <p className="text-[11px] text-ink/45">
+            <p className="text-[11px] text-ink-muted">
               A snapshot for {PLATFORM_LABEL[platform]} on {date} exists.
               Saving will overwrite it.
             </p>
           )}
-          <p className="text-[11px] text-ink/45">
+          <p className="text-[11px] text-ink-muted">
             Numbers live in each app: Instagram → Professional dashboard ·
             TikTok → Creator tools → Analytics.
           </p>
@@ -355,7 +355,7 @@ function DailyTab() {
           <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wider text-ink/45">
+              <tr className="text-left text-[11px] uppercase tracking-wider text-ink-muted">
                 <th className="pb-2">Date</th>
                 <th className="pb-2">Platform</th>
                 <th className="pb-2 text-right">Followers</th>
@@ -388,7 +388,7 @@ function DailyTab() {
                     <td
                       className={`py-2 text-right text-xs ${
                         d === null
-                          ? "text-ink/30"
+                          ? "text-ink-muted"
                           : d >= 0
                             ? "text-olive-deep"
                             : "text-red-800"
@@ -405,7 +405,7 @@ function DailyTab() {
                       <button
                         onClick={() => remove("social_snapshots", s.id)}
                         aria-label="Remove snapshot"
-                        className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                        className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                       >
                         ×
                       </button>
@@ -535,7 +535,7 @@ function ContentTab() {
         <div>
           <h2 className="mb-3 font-display text-2xl font-semibold">
             Calendar, planned{" "}
-            <span className="text-base text-ink/40">{planned.length}</span>
+            <span className="text-base text-ink-muted">{planned.length}</span>
           </h2>
           <div className="space-y-2">
             {planned.length === 0 ? (
@@ -558,7 +558,7 @@ function ContentTab() {
                     <button
                       onClick={() => remove("social_posts", p.id)}
                       aria-label={`Remove ${p.title}`}
-                      className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                      className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                     >
                       ×
                     </button>
@@ -569,7 +569,7 @@ function ContentTab() {
                     </Pill>
                     <Pill tone="earth">{p.format}</Pill>
                     {p.pillar && <Pill tone="sage">{p.pillar}</Pill>}
-                    <span className="text-[11px] text-ink/45">
+                    <span className="text-[11px] text-ink-muted">
                       {p.date || "no date"} · {p.owner}
                     </span>
                   </div>
@@ -582,7 +582,7 @@ function ContentTab() {
         <div>
           <h2 className="mb-3 font-display text-2xl font-semibold">
             Posted{" "}
-            <span className="text-base text-ink/40">{postedList.length}</span>
+            <span className="text-base text-ink-muted">{postedList.length}</span>
           </h2>
           <div className="space-y-2">
             {postedList.length === 0 ? (
@@ -618,7 +618,7 @@ function ContentTab() {
                       <button
                         onClick={() => remove("social_posts", p.id)}
                         aria-label={`Remove ${p.title}`}
-                        className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                        className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                       >
                         ×
                       </button>
@@ -629,7 +629,7 @@ function ContentTab() {
                       </Pill>
                       <Pill tone="earth">{p.format}</Pill>
                       {p.pillar && <Pill tone="sage">{p.pillar}</Pill>}
-                      <span className="text-[11px] text-ink/45">{p.date}</span>
+                      <span className="text-[11px] text-ink-muted">{p.date}</span>
                     </div>
                     <div className="mt-3 flex flex-wrap items-end gap-3">
                       <MetricInput
@@ -713,13 +713,13 @@ function SignalsTab() {
               <div className="font-display text-xl font-semibold">
                 {s.title}
               </div>
-              <p className="mt-1 text-sm text-ink/60">{s.detail}</p>
+              <p className="mt-1 text-sm text-ink-muted">{s.detail}</p>
             </Card>
           ))}
         </div>
       )}
       <DeeperRead />
-      <p className="mt-6 text-[11px] text-ink/45">
+      <p className="mt-6 text-[11px] text-ink-muted">
         Signals are computed from your snapshots and post metrics: follower
         velocity, engagement trend (14d vs prior 14d), best format & pillar,
         posting momentum, and saves.
@@ -773,7 +773,7 @@ function DeeperRead() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="label-caps">Deeper read</div>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-ink-muted">
             Let the Scribe read the numbers and find the story behind the
             signals.
           </p>
@@ -891,7 +891,7 @@ function ScribeTab() {
           <Button onClick={run} disabled={loading || !idea.trim()}>
             {loading ? "Writing…" : "Draft three options"}
           </Button>
-          <p className="text-[11px] text-ink/45">
+          <p className="text-[11px] text-ink-muted">
             The Scribe knows the month&apos;s theme, the song, and the 2N voice.
             It drafts, you decide.
           </p>
@@ -1011,7 +1011,7 @@ function ExperimentsTab() {
         <div>
           <h2 className="mb-3 font-display text-2xl font-semibold">
             Running{" "}
-            <span className="text-base text-ink/40">{running.length}</span>
+            <span className="text-base text-ink-muted">{running.length}</span>
           </h2>
           <div className="space-y-3">
             {running.length === 0 ? (
@@ -1026,17 +1026,17 @@ function ExperimentsTab() {
                     <button
                       onClick={() => remove("experiments", e.id)}
                       aria-label={`Remove ${e.title}`}
-                      className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                      className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                     >
                       ×
                     </button>
                   </div>
                   {e.hypothesis && (
-                    <p className="mt-1 text-sm italic text-ink/60">
+                    <p className="mt-1 text-sm italic text-ink-muted">
                       “{e.hypothesis}”
                     </p>
                   )}
-                  <p className="mt-1 text-[11px] text-ink/45">
+                  <p className="mt-1 text-[11px] text-ink-muted">
                     started by {e.created_by}
                   </p>
                   <Verdict e={e} />
@@ -1049,7 +1049,7 @@ function ExperimentsTab() {
         <div>
           <h2 className="mb-3 font-display text-2xl font-semibold">
             Decided{" "}
-            <span className="text-base text-ink/40">{decided.length}</span>
+            <span className="text-base text-ink-muted">{decided.length}</span>
           </h2>
           <div className="space-y-3">
             {decided.length === 0 ? (
@@ -1074,10 +1074,10 @@ function ExperimentsTab() {
                     </Pill>
                   </div>
                   {e.result && (
-                    <p className="mt-2 text-sm text-ink/70">{e.result}</p>
+                    <p className="mt-2 text-sm text-ink-muted">{e.result}</p>
                   )}
                   <button
-                    className="mt-2 text-[11px] text-ink/40 underline"
+                    className="mt-2 text-[11px] text-ink-muted underline"
                     onClick={() =>
                       update("experiments", e.id, { status: "running" })
                     }

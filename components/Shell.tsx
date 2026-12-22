@@ -82,7 +82,7 @@ function PresenceLine({ others }: { others: PresenceEntry[] }) {
       n.href === "/" ? path === "/" : path.startsWith(n.href)
     )?.label ?? "wandering";
   return (
-    <div className="mt-3 space-y-1 rounded-xl border border-olive/30 bg-sage/40 px-3 py-2 text-center text-[11px] text-ink/70">
+    <div className="mt-3 space-y-1 rounded-xl border border-olive/30 bg-sage/40 px-3 py-2 text-center text-[11px] text-ink-muted">
       {others.map((o, i) => (
         <div key={i}>
           <span className="gh-pulse mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-olive-deep align-middle" />
@@ -111,7 +111,7 @@ function UserToggle() {
           </button>
         ))}
       </div>
-      <p className="text-center text-[11px] text-ink/45">
+      <p className="text-center text-[11px] text-ink-muted">
         {live ? "● Live, synced via Supabase" : "◦ Demo mode, local only"}
       </p>
     </div>

@@ -86,7 +86,7 @@ export default function IdeasPage() {
                         <button
                           onClick={() => remove("ideas", i.id)}
                           aria-label={`Remove ${i.title}`}
-                          className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                          className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                         >
                           ×
                         </button>

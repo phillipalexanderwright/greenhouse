@@ -88,7 +88,7 @@ export default function RsvpPage() {
           <div className="label-caps mt-4">The Garden · a 2nd Nature dinner</div>
 
           {state === "loading" && (
-            <p className="mt-8 text-sm text-ink/50">opening the gate…</p>
+            <p className="mt-8 text-sm text-ink-muted">opening the gate…</p>
           )}
 
           {state === "missing" && (
@@ -118,7 +118,7 @@ export default function RsvpPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="your name"
-                  className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink/35 focus:border-olive-deep"
+                  className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink-muted focus:border-olive-deep"
                 />
                 <div className="flex rounded-full border border-earth/40 bg-cream p-1">
                   {(["yes", "no"] as const).map((r) => (
@@ -140,7 +140,7 @@ export default function RsvpPage() {
                     value={plusOne}
                     onChange={(e) => setPlusOne(e.target.value)}
                     placeholder="plus one's name (optional)"
-                    className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink/35 focus:border-olive-deep"
+                    className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink-muted focus:border-olive-deep"
                   />
                 )}
                 <button
@@ -170,7 +170,7 @@ export default function RsvpPage() {
             </>
           )}
         </div>
-        <p className="mt-4 text-center text-[10px] tracking-widest text-ink/35">
+        <p className="mt-4 text-center text-[10px] tracking-widest text-ink-muted">
           2ND NATURE · PLANTS · SPACES · PEOPLE
         </p>
       </div>

@@ -235,7 +235,7 @@ export default function LandingPage() {
         <a
           href="#nature"
           aria-label="Scroll to learn more"
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xl text-ink/30 transition-colors hover:text-olive-deep"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xl text-ink-muted transition-colors hover:text-olive-deep"
         >
           ↓
         </a>
@@ -414,14 +414,14 @@ export default function LandingPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="your name"
-                      className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink/35 focus:border-olive-deep"
+                      className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink-muted focus:border-olive-deep"
                     />
                     <input
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       type="email"
                       placeholder="your email"
-                      className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink/35 focus:border-olive-deep"
+                      className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink-muted focus:border-olive-deep"
                     />
                     <div className="flex rounded-full border border-earth/40 bg-cream p-1">
                       {(
@@ -449,7 +449,7 @@ export default function LandingPage() {
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="anything you'd like us to know (optional)"
                       rows={3}
-                      className="w-full resize-none rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink/35 focus:border-olive-deep"
+                      className="w-full resize-none rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink-muted focus:border-olive-deep"
                     />
                     <button
                       onClick={submit}

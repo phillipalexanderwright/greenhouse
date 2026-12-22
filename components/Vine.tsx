@@ -76,7 +76,7 @@ export default function Vine() {
         </text>
       </svg>
       <div className="label-caps mt-1">The vine</div>
-      <p className="mt-0.5 text-[11px] text-ink/45">
+      <p className="mt-0.5 text-[11px] text-ink-muted">
         {count === 0
           ? "nothing tended yet this week"
           : `${count} tended this week${count >= 6 ? ", in bloom ❀" : ""}`}

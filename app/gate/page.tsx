@@ -38,7 +38,7 @@ export default function GatePage() {
           <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight">
             Who goes there?
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink/70">
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted">
             The Greenhouse is where we tend the work. If you have the
             passphrase, come in.
           </p>
@@ -53,7 +53,7 @@ export default function GatePage() {
               type="password"
               placeholder="passphrase"
               autoFocus
-              className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink/35 focus:border-olive-deep"
+              className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none placeholder:text-ink-muted focus:border-olive-deep"
             />
             <button
               onClick={unlock}
@@ -63,13 +63,13 @@ export default function GatePage() {
               {state === "checking" ? "Opening…" : "Open the door"}
             </button>
             {state === "wrong" && (
-              <p className="text-center text-xs text-ink/60">
+              <p className="text-center text-xs text-ink-muted">
                 That key doesn&rsquo;t fit this door.
               </p>
             )}
           </div>
         </div>
-        <p className="mt-4 text-center text-[10px] tracking-widest text-ink/35">
+        <p className="mt-4 text-center text-[10px] tracking-widest text-ink-muted">
           <a href="/welcome" className="hover:text-olive-deep">
             ← BACK TO THE MEADOW
           </a>

@@ -97,14 +97,14 @@ export default function AgentsPage() {
                     <h3 className="font-display text-2xl font-semibold">
                       {a.name}
                     </h3>
-                    <p className="text-sm text-ink/60">{a.role}</p>
+                    <p className="text-sm text-ink-muted">{a.role}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Pill tone={statusTone[a.status]}>{a.status}</Pill>
                     <button
                       onClick={() => remove("agents", a.id)}
                       aria-label={`Remove ${a.name}`}
-                      className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                      className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                     >
                       ×
                     </button>
@@ -187,7 +187,7 @@ export default function AgentsPage() {
                             {statusLabel(r.outcome)}
                           </Pill>
                           <span className="min-w-0 flex-1">{r.summary}</span>
-                          <span className="text-xs text-ink/40">
+                          <span className="text-xs text-ink-muted">
                             {new Date(r.run_at).toLocaleDateString(undefined, {
                               month: "short",
                               day: "numeric",

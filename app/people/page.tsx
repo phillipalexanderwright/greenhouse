@@ -94,7 +94,7 @@ export default function PeoplePage() {
                   <button
                     onClick={() => remove("people", p.id)}
                     aria-label={`Remove ${p.name}`}
-                    className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                    className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                   >
                     ×
                   </button>

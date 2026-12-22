@@ -95,7 +95,7 @@ export default function TodosPage() {
             <div key={who}>
               <h2 className="mb-3 font-display text-2xl font-semibold">
                 {laneTitle}{" "}
-                <span className="text-base text-ink/40">{items.length}</span>
+                <span className="text-base text-ink-muted">{items.length}</span>
               </h2>
               <div className="space-y-2">
                 {items.length === 0 ? (
@@ -108,19 +108,19 @@ export default function TodosPage() {
                           petalBurst(e.clientX, e.clientY);
                           toggle(t);
                         }}
-                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-olive-deep/60 text-xs text-transparent transition-all hover:scale-110 hover:bg-sage hover:text-olive-deep"
+                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-olive-deep/60 text-xs text-transparent transition-colors hover:bg-sage hover:text-olive-deep"
                         aria-label="Mark done"
                       >
                         ✓
                       </button>
                       <span className="min-w-0 flex-1 text-sm">{t.title}</span>
-                      <span className="text-[11px] text-ink/40">
+                      <span className="text-[11px] text-ink-muted">
                         by {t.created_by}
                       </span>
                       <button
                         onClick={() => remove("todos", t.id)}
                         aria-label={`Remove ${t.title}`}
-                        className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                        className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                       >
                         ×
                       </button>
@@ -134,7 +134,7 @@ export default function TodosPage() {
       </div>
 
       <h2 className="mb-3 font-display text-2xl font-semibold">
-        Done <span className="text-base text-ink/40">{done.length}</span>
+        Done <span className="text-base text-ink-muted">{done.length}</span>
       </h2>
       {done.length === 0 ? (
         <Empty>Nothing finished yet.</Empty>
@@ -154,7 +154,7 @@ export default function TodosPage() {
                 >
                   ✓
                 </button>
-                <span className="min-w-0 flex-1 text-sm text-ink/50 line-through decoration-earth/60">
+                <span className="min-w-0 flex-1 text-sm text-ink-muted line-through decoration-earth/60">
                   {t.title}
                 </span>
                 <Pill tone="sage">

@@ -48,8 +48,8 @@ function seatPlan(guests: Guest[]): { label: string; state: SeatState }[] {
 
 const seatCls: Record<SeatState, string> = {
   yes: "border-olive-deep bg-olive-deep text-cream shadow-[0_2px_6px_rgba(107,122,94,0.35)]",
-  maybe: "border-sky bg-sky/70 text-ink/60",
-  invited: "border-earth/60 bg-earth/25 text-ink/50",
+  maybe: "border-sky bg-sky/70 text-ink-muted",
+  invited: "border-earth/60 bg-earth/25 text-ink-muted",
   empty: "border-dashed border-earth/40 bg-transparent",
 };
 
@@ -104,7 +104,7 @@ function LongTable({
     <Card className="relative mb-6 overflow-hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="label-caps">The table</div>
-        <div className="font-display text-sm italic text-ink/55">
+        <div className="font-display text-sm italic text-ink-muted">
           {headcount > 0
             ? `${NUMBER_WORDS[headcount] ?? headcount} of twenty chairs filled`
             : "Twenty chairs, waiting"}{" "}
@@ -352,7 +352,7 @@ export default function GardenPage() {
                       <div className="min-w-0 flex-1 truncate">
                         <span className="text-sm">{g.name}</span>
                         {g.plus_one && (
-                          <span className="ml-2 text-xs text-ink/50">
+                          <span className="ml-2 text-xs text-ink-muted">
                             + {g.plus_one}
                           </span>
                         )}
@@ -371,7 +371,7 @@ export default function GardenPage() {
                             className={`gh-press rounded-full px-2.5 py-0.5 text-[11px] tracking-wide transition-colors ${
                               g.rsvp === r
                                 ? rsvpActive[r]
-                                : "text-ink/40 hover:text-ink"
+                                : "text-ink-muted hover:text-ink"
                             }`}
                           >
                             {r}
@@ -381,7 +381,7 @@ export default function GardenPage() {
                       <button
                         onClick={() => remove("guests", g.id)}
                         aria-label={`Remove ${g.name}`}
-                        className="shrink-0 rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                        className="shrink-0 rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                       >
                         ×
                       </button>

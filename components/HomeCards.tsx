@@ -170,7 +170,7 @@ export function Tending() {
                 {c.text}{" "}
                 <Link
                   href={c.href}
-                  className="whitespace-nowrap text-xs underline text-ink/50"
+                  className="whitespace-nowrap text-xs underline text-ink-muted"
                 >
                   {c.label} →
                 </Link>
@@ -273,13 +273,13 @@ export function Almanac() {
               : "Write this week's note"}
         </Button>
       </div>
-      {error && <p className="mb-3 text-sm text-ink/60">{error}</p>}
+      {error && <p className="mb-3 text-sm text-ink-muted">{error}</p>}
       {latest ? (
         <div>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink/85">
             {latest.body}
           </p>
-          <p className="mt-3 text-[11px] text-ink/45">
+          <p className="mt-3 text-[11px] text-ink-muted">
             Week of {latest.week_of}, asked for by {latest.created_by}
           </p>
         </div>

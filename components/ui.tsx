@@ -55,7 +55,7 @@ export function Pill({
 }) {
   return (
     <span
-      className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] tracking-wide ${pillTones[tone]}`}
+      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] tracking-wide ${pillTones[tone]}`}
     >
       {children}
     </span>
@@ -81,7 +81,7 @@ export function Button({
     variant === "primary"
       ? "bg-olive-deep text-cream hover:bg-ink"
       : variant === "danger"
-        ? "text-blush-700 text-ink/50 hover:text-red-800 hover:bg-blush/40"
+        ? "text-blush-700 text-ink-muted hover:text-red-800 hover:bg-blush/40"
         : "border border-earth/40 text-ink hover:bg-sage/50";
   return (
     <button
@@ -96,7 +96,7 @@ export function Button({
 }
 
 const fieldBase =
-  "rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none transition-[border-color,box-shadow] duration-200 focus:border-olive-deep focus:shadow-[0_0_0_3px_rgba(167,183,157,0.22)] placeholder:text-ink/35";
+  "rounded-lg border border-earth/40 bg-white/80 px-3 py-2 text-sm outline-none transition-[border-color,box-shadow] duration-200 focus:border-olive-deep focus:shadow-[0_0_0_3px_rgba(167,183,157,0.22)] placeholder:text-ink-muted";
 
 // Fields default to full width, but step aside the moment a caller brings
 // its own w-* class — otherwise `w-full` and e.g. `w-28` fight in the
@@ -132,7 +132,7 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <p className="py-8 text-center font-display text-lg italic text-ink/40">
+    <p className="py-8 text-center font-display text-lg italic text-ink-muted">
       <span className="gh-sway mr-2 not-italic text-olive/70">❧</span>
       {children}
     </p>

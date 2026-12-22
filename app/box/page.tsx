@@ -178,7 +178,7 @@ export default function BoxPage() {
           <Card>
             <div className="mb-4 flex items-center justify-between">
               <div className="label-caps">Contents</div>
-              <div className="font-display text-sm italic text-ink/55">
+              <div className="font-display text-sm italic text-ink-muted">
                 about ${totalCost.toFixed(2)} a box, so far
               </div>
             </div>
@@ -231,24 +231,26 @@ export default function BoxPage() {
                         <Pill tone="earth">{statusLabel(i.kind)}</Pill>
                       </td>
                       <td className="py-2.5 pr-3">
-                        <span
-                          className={`mr-2 inline-block h-2 w-2 rounded-full align-middle transition-colors duration-300 ${statusDot[i.status]}`}
-                        />
-                        <Select
-                          value={i.status}
-                          onChange={(e) =>
-                            update("box_items", i.id, {
-                              status: e.target.value as BoxItemStatus,
-                            })
-                          }
-                          className="w-36"
-                        >
-                          {STATUSES.map((s) => (
-                            <option key={s} value={s}>
-                              {statusLabel(s)}
-                            </option>
-                          ))}
-                        </Select>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`inline-block h-2 w-2 shrink-0 rounded-full transition-colors duration-300 ${statusDot[i.status]}`}
+                          />
+                          <Select
+                            value={i.status}
+                            onChange={(e) =>
+                              update("box_items", i.id, {
+                                status: e.target.value as BoxItemStatus,
+                              })
+                            }
+                            className="w-36"
+                          >
+                            {STATUSES.map((s) => (
+                              <option key={s} value={s}>
+                                {statusLabel(s)}
+                              </option>
+                            ))}
+                          </Select>
+                        </div>
                       </td>
                       <td className="py-2.5 pr-3">
                         <Select
@@ -282,7 +284,7 @@ export default function BoxPage() {
                         <button
                           onClick={() => remove("box_items", i.id)}
                           aria-label={`Remove ${i.title}`}
-                          className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                          className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                         >
                           ×
                         </button>

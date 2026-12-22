@@ -69,7 +69,7 @@ function Swatch({ name, hex }: { name: string; hex: string }) {
       />
       <div className="text-center">
         <div className="text-sm font-medium">{name}</div>
-        <div className="text-[11px] uppercase tracking-wide text-ink/50">{hex}</div>
+        <div className="text-[11px] uppercase tracking-wide text-ink-muted">{hex}</div>
       </div>
     </div>
   );
@@ -90,7 +90,7 @@ function LogoCard({
       <img src={src} alt={name} className="h-40 w-full object-contain" />
       <div>
         <div className="font-display text-lg font-semibold">{name}</div>
-        <p className="mt-1 text-sm text-ink/70">{usage}</p>
+        <p className="mt-1 text-sm text-ink-muted">{usage}</p>
       </div>
     </Card>
   );
@@ -106,7 +106,7 @@ function WhoWeAreTab() {
           name is the thesis: connection to nature is in our biology.
           It&rsquo;s second nature.
         </p>
-        <p className="text-sm italic text-ink/60">
+        <p className="text-sm italic text-ink-muted">
           Second Nature · Plants · Spaces · People. &ldquo;A more natural
           tomorrow.&rdquo;
         </p>
@@ -217,7 +217,7 @@ function BrandTab() {
             usage="The 2N mark alone: wax seals, embossing, poem-card corners, favicon."
           />
         </div>
-        <p className="text-sm italic text-ink/60">
+        <p className="text-sm italic text-ink-muted">
           Watercolor botanicals on cream, never flattened into corporate
           vector-cleanliness. Source files: brand-assets/ in the project
           folder.
@@ -298,7 +298,7 @@ function FeasibilityTab() {
               ))}
             </ul>
           </Card>
-          <p className="text-sm italic text-ink/60">
+          <p className="text-sm italic text-ink-muted">
             Wine of the month and fresh bouquets live at The Garden dinner, not
             in the mail. See Flags.
           </p>
@@ -439,7 +439,7 @@ function FeasibilityTab() {
               [<strong key="n">Net</strong>, <strong key="nv">~$0 to +$400</strong>],
             ]}
           />
-          <p className="text-sm italic text-ink/60">
+          <p className="text-sm italic text-ink-muted">
             Margin is thin at $50. Keep pours curated, not endless.
           </p>
         </Section>

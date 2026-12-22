@@ -63,7 +63,7 @@ export default function ProjectsPage() {
               <h2 className="mb-3 font-display text-2xl font-semibold">
                 <span className="mr-1.5 text-lg text-olive/80">{lane.mark}</span>
                 {lane.title}{" "}
-                <span className="text-base text-ink/40">
+                <span className="text-base text-ink-muted">
                   {projects.length}
                 </span>
               </h2>
@@ -78,7 +78,7 @@ export default function ProjectsPage() {
                         <button
                           onClick={() => remove("projects", p.id)}
                           aria-label={`Remove ${p.title}`}
-                          className="rounded-full px-2 py-0.5 text-sm text-ink/30 opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
+                          className="rounded-full px-2 py-0.5 text-sm text-ink-muted opacity-0 transition-[opacity,color,background-color] duration-200 hover:bg-blush/40 hover:text-red-800 group-hover:opacity-100"
                         >
                           ×
                         </button>

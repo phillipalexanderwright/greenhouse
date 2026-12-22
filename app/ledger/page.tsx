@@ -57,7 +57,7 @@ export default function LedgerPage() {
           <div className="font-display text-3xl font-semibold">
             {money(totalBox)}
           </div>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-ink-muted">
             cost of contents per single box, summed across themes
           </p>
         </Card>
@@ -66,14 +66,14 @@ export default function LedgerPage() {
           <div className="font-display text-3xl font-semibold">
             {money(totalDinner)}
           </div>
-          <p className="mt-1 text-sm text-ink/60">The Garden, every month</p>
+          <p className="mt-1 text-sm text-ink-muted">The Garden, every month</p>
         </Card>
         <Card>
           <div className="label-caps mb-2">Together</div>
           <div className="font-display text-3xl font-semibold">
             {money(totalBox + totalDinner)}
           </div>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-ink-muted">
             the price of a more natural tomorrow
           </p>
         </Card>
@@ -96,7 +96,7 @@ export default function LedgerPage() {
                   <div className="font-display text-2xl font-semibold">
                     {r.month.name}
                   </div>
-                  <div className="text-sm text-ink/60">
+                  <div className="text-sm text-ink-muted">
                     {r.month.theme || "no theme"}
                   </div>
                 </div>
@@ -108,7 +108,7 @@ export default function LedgerPage() {
                   <div className="mt-1 font-display text-xl font-semibold">
                     {money(r.boxCost)}
                   </div>
-                  <p className="text-xs text-ink/45">
+                  <p className="text-xs text-ink-muted">
                     {r.items} item{r.items === 1 ? "" : "s"}
                   </p>
                 </div>
@@ -117,7 +117,7 @@ export default function LedgerPage() {
                   <div className="mt-1 font-display text-xl font-semibold">
                     {r.dinner ? money(r.dinnerBudget) : "—"}
                   </div>
-                  <p className="text-xs text-ink/45">
+                  <p className="text-xs text-ink-muted">
                     {r.dinner ? r.dinner.venue || "venue TBD" : "not planned"}
                   </p>
                 </div>
@@ -128,7 +128,7 @@ export default function LedgerPage() {
                       ? money(r.dinnerBudget / r.confirmed)
                       : "—"}
                   </div>
-                  <p className="text-xs text-ink/45">
+                  <p className="text-xs text-ink-muted">
                     {r.confirmed} confirmed
                   </p>
                 </div>
@@ -137,7 +137,7 @@ export default function LedgerPage() {
                   <div className="mt-1 font-display text-xl font-semibold">
                     {money(r.boxCost * 20)}
                   </div>
-                  <p className="text-xs text-ink/45">
+                  <p className="text-xs text-ink-muted">
                     if every Garden guest got one
                   </p>
                 </div>
@@ -147,7 +147,7 @@ export default function LedgerPage() {
         </div>
       )}
 
-      <p className="mt-6 text-[11px] text-ink/45">
+      <p className="mt-6 text-[11px] text-ink-muted">
         Box costs come from each item&apos;s cost in The Box. Dinner budgets
         come from The Garden. Update them there and the Ledger follows.
       </p>
