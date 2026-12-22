@@ -1,27 +1,33 @@
--- One-shot migration for the live project: replaces the wide-open founders_all
--- policies. Run once in the Supabase SQL editor (Dashboard > SQL Editor > paste > Run).
+-- Applied to the live project 2026-12-22 (migration gate_writes_on_member_key).
+-- Kept here as the record; safe to re-run.
 --
--- After this runs:
+-- After this:
 --   reads   - still open to the anon key (the studio's realtime sync needs them)
---   writes  - require the x-gh-key header; the app attaches it automatically
---             after fetching it from /api/gate/token (gate-cookie holders only)
---   public  - the welcome form can still insert people; the RSVP page can still
---             insert and update guests
+--   writes  - require the x-gh-key header; the app attaches it after fetching
+--             it from /api/gate/token (gate-cookie holders only)
+--   public  - the welcome form can still insert people; the RSVP page can
+--             still insert and update guests
 --
--- Before running, set the key once (same value as GREENHOUSE_GATE_KEY; the
--- setting lives in the database, not in this file or the repo):
+-- The member key lives in private.gh_secret (anon cannot read it) and must
+-- match GREENHOUSE_GATE_KEY. Seed it once in the SQL editor:
+--   insert into private.gh_secret (key) values ('<your GREENHOUSE_GATE_KEY>');
+-- (Supabase refuses `alter database ... set` for custom settings, hence the table.)
 --
---   alter database postgres set app.gh_key = '<your GREENHOUSE_GATE_KEY>';
---
--- While app.gh_key is unset, gh_member() returns false and all writes are
--- refused, so run the alter database line first.
+-- The database linter warns that gh_member() is anon-executable SECURITY
+-- DEFINER; that is intentional - RLS evaluates it as anon, and it only
+-- returns whether the caller's own header matches.
+
+create schema if not exists private;
+create table if not exists private.gh_secret (key text primary key);
+revoke all on schema private from anon, authenticated;
+revoke all on private.gh_secret from anon, authenticated;
 
 create or replace function public.gh_member() returns boolean
-language sql stable
+language sql stable security definer set search_path = ''
 as $$
   select coalesce(
     (current_setting('request.headers', true)::json ->> 'x-gh-key')
-      = current_setting('app.gh_key', true),
+      in (select key from private.gh_secret),
     false
   )
 $$;

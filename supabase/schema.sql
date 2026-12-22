@@ -196,15 +196,20 @@ alter table digests enable row level security;
 
 -- Reads stay open: realtime postgres_changes authorizes as anon and needs SELECT.
 -- Writes require the x-gh-key header, which /api/gate/token hands out only to
--- browsers holding the studio gate cookie. The key itself is a database
--- setting, set once and never committed:
---   alter database postgres set app.gh_key = '<your GREENHOUSE_GATE_KEY>';
+-- browsers holding the studio gate cookie. The key lives in private.gh_secret
+-- (anon cannot read it), seeded once in the SQL editor and never committed:
+--   insert into private.gh_secret (key) values ('<your GREENHOUSE_GATE_KEY>');
+create schema if not exists private;
+create table if not exists private.gh_secret (key text primary key);
+revoke all on schema private from anon, authenticated;
+revoke all on private.gh_secret from anon, authenticated;
+
 create or replace function public.gh_member() returns boolean
-language sql stable
+language sql stable security definer set search_path = ''
 as $$
   select coalesce(
     (current_setting('request.headers', true)::json ->> 'x-gh-key')
-      = current_setting('app.gh_key', true),
+      in (select key from private.gh_secret),
     false
   )
 $$;
