@@ -194,6 +194,21 @@ alter table social_posts enable row level security;
 alter table experiments enable row level security;
 alter table digests enable row level security;
 
+-- Reads stay open: realtime postgres_changes authorizes as anon and needs SELECT.
+-- Writes require the x-gh-key header, which /api/gate/token hands out only to
+-- browsers holding the studio gate cookie. The key itself is a database
+-- setting, set once and never committed:
+--   alter database postgres set app.gh_key = '<your GREENHOUSE_GATE_KEY>';
+create or replace function public.gh_member() returns boolean
+language sql stable
+as $$
+  select coalesce(
+    (current_setting('request.headers', true)::json ->> 'x-gh-key')
+      = current_setting('app.gh_key', true),
+    false
+  )
+$$;
+
 do $$
 declare t text;
 begin
@@ -202,9 +217,19 @@ begin
     'projects','todos','resources','agents','agent_runs',
     'social_snapshots','social_posts','experiments','digests'
   ] loop
-    execute format(
-      'create policy "founders_all" on %I for all to anon, authenticated using (true) with check (true);',
-      t
-    );
+    execute format('create policy read_all on %I for select to anon, authenticated using (true)', t);
+    execute format('create policy member_insert on %I for insert to anon, authenticated with check ((select public.gh_member()))', t);
+    execute format('create policy member_update on %I for update to anon, authenticated using ((select public.gh_member())) with check ((select public.gh_member()))', t);
+    execute format('create policy member_delete on %I for delete to anon, authenticated using ((select public.gh_member()))', t);
   end loop;
 end $$;
+
+-- Public landing form: anyone may leave their name and email.
+create policy public_insert on people
+  for insert to anon, authenticated with check (true);
+
+-- Public RSVP page: guests answer and add a plus-one without the gate.
+create policy public_insert on guests
+  for insert to anon, authenticated with check (true);
+create policy public_update on guests
+  for update to anon, authenticated using (true) with check (true);

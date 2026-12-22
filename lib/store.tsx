@@ -9,7 +9,7 @@ import {
   useCallback,
   ReactNode,
 } from "react";
-import { supabase, isLive } from "./supabase";
+import { supabase, isLive, setMemberKey } from "./supabase";
 import { isPublicPath } from "./public";
 import { Tables, TableName, TABLE_NAMES, UserName } from "./types";
 import { seedData } from "./seed";
@@ -115,6 +115,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (isLive && sb) {
       let cancelled = false;
       (async () => {
+        // Writes are RLS-gated on the member key; get it before any edit can fire.
+        try {
+          const r = await fetch("/api/gate/token");
+          if (r.ok) setMemberKey((await r.json()).key);
+        } catch {
+          // offline or 401 — reads still work, writes will be refused by RLS
+        }
         const next: Tables = { ...emptyTables };
         await Promise.all(
           TABLE_NAMES.map(async (t) => {
