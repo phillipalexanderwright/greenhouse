@@ -2,21 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { Petal, petalStyleFromSearch, type PetalStyle } from "@/components/Petal";
+import "./welcome.css";
 
-// Drift lanes for the hero petals — same bones as the studio intro.
-const LANES = [
-  { left: "8%", size: "1.4rem", dur: "11s", delay: "0s", o: 0.4 },
-  { left: "22%", size: "1rem", dur: "14s", delay: "2.5s", o: 0.35 },
-  { left: "36%", size: "0.8rem", dur: "10s", delay: "5s", o: 0.3 },
-  { left: "58%", size: "1.2rem", dur: "13s", delay: "1.2s", o: 0.4 },
-  { left: "72%", size: "1.5rem", dur: "12s", delay: "3.8s", o: 0.35 },
-  { left: "86%", size: "1rem", dur: "15s", delay: "0.6s", o: 0.3 },
-  { left: "48%", size: "0.9rem", dur: "16s", delay: "6.5s", o: 0.25 },
-  { left: "92%", size: "0.8rem", dur: "11s", delay: "8s", o: 0.3 },
-];
-const GLYPHS = ["✿", "❀", "⚘", "❁", "❧", "✾", "☙", "✺"];
-const PETAL_COLORS = ["#8B9A77", "#D79BA1", "#56654D", "#A64F5B", "#E7C36B", "#BBAA92"];
+// Must match GIFT_START / GIFT_STEP in components/landing/world.ts; that module
+// is loaded lazily so three.js never blocks first paint.
+const GIFT_START = 0.27;
+const GIFT_STEP = 0.096;
 
 const NAV = [
   { href: "#nature", label: "Our Nature" },
@@ -29,16 +20,22 @@ const PILLARS = [
     ornament: "sprig",
     title: "Plants",
     copy: "Living things in your hands. Dried blooms, seeds of ideas, the slow rhythm of things that grow.",
+    at: [0.37, 0.57],
+    side: "left",
   },
   {
     ornament: "cameo-sprig",
     title: "Spaces",
     copy: "Rooms and tables worth lingering in. Candlelight, paper, clay, and places that ask you to stay a while.",
+    at: [0.6, 0.78],
+    side: "right",
   },
   {
     ornament: "seal-blooms",
     title: "People",
     copy: "Ten strangers become dinner companions. Community built the old way: in person, on purpose.",
+    at: [0.8, 0.97],
+    side: "left",
   },
 ];
 
@@ -51,70 +48,177 @@ const BOX_ITEMS = [
   { ornament: "sprig", title: "Prompts to create", copy: "Invitations to draw, write, plant, and make with your hands." },
 ];
 
-// Printer's ornament from the design system. Rendered as an image because the
-// cameo and seal cuts carry cream knockouts that a CSS mask would flatten.
+const ART = ["seal-moth", "cameo-tulip", "cameo-sprig", "seal-blooms", "acanthus", "flourish", "star", "sprig"];
+
+type FormState = "idle" | "saving" | "done" | "error";
+// loading: curtain down · 3d: scroll drives the scene · flat: plain page for
+// reduced motion or no WebGL
+type Mode = "loading" | "3d" | "flat";
+
 function Ornament({ name, className = "" }: { name: string; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`/ornaments/${name}.svg`}
-      alt=""
-      aria-hidden
-      className={`inline-block object-contain ${className}`}
-    />
+    <img src={`/ornaments/${name}.svg`} alt="" aria-hidden className={`inline-block object-contain ${className}`} />
   );
 }
 
-type FormState = "idle" | "saving" | "done" | "error";
-
-function Reveal({
-  children,
-  className = "",
-  delay = 0,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            el.classList.add("ld-visible");
-            io.disconnect();
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+// Words that rise one after another as their beat arrives (--p, set per frame).
+function Rise({ lines }: { lines: string[] }) {
+  const words = lines.flatMap((l, row) => l.split(" ").map((w) => ({ w, row })));
   return (
-    <div
-      ref={ref}
-      className={`ld-reveal ${className}`}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-    >
+    <>
+      <span className="sr-only">{lines.join(" ")}</span>
+      {lines.map((l, row) => (
+        <span key={l} aria-hidden className="block">
+          {words.map(({ w, row: r }, i) =>
+            r === row ? (
+              <span key={i}>
+                <span className="wl-word" style={{ "--i": i / words.length } as React.CSSProperties}>
+                  {w}
+                </span>{" "}
+              </span>
+            ) : null
+          )}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function Beat({ at, className = "", children }: { at: number[]; className?: string; children: React.ReactNode }) {
+  return (
+    <div data-beat={at.join(",")} className={`wl-beat ${className}`}>
       {children}
     </div>
   );
 }
 
+async function loadArt() {
+  const files: Record<string, string> = { logo: "/logo.png", arch: "/brand/logo-arch-badge.png" };
+  ART.forEach((n) => (files[n] = `/ornaments/${n}.svg`));
+  const art: Record<string, HTMLImageElement> = {};
+  await Promise.all(
+    Object.entries(files).map(async ([k, src]) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      art[k] = img;
+    })
+  );
+  return art;
+}
+
 export default function LandingPage() {
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<Mode>("loading");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [interest, setInterest] = useState<"box" | "garden" | "both">("both");
   const [note, setNote] = useState("");
   const [form, setForm] = useState<FormState>("idle");
-  const [petalStyle, setPetalStyle] = useState<PetalStyle>("pressed");
 
   useEffect(() => {
-    setPetalStyle(petalStyleFromSearch(window.location.search));
+    const el = root.current!;
+    const cv = canvas.current!;
+    let dead = false;
+    let stop = () => {};
+
+    (async () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setMode("flat");
+      try {
+        const css = getComputedStyle(document.documentElement);
+        const fonts = {
+          display: css.getPropertyValue("--font-cormorant").trim(),
+          body: css.getPropertyValue("--font-karla").trim(),
+        };
+        const [{ World }, art] = await Promise.all([
+          import("@/components/landing/world"),
+          loadArt(),
+          document.fonts.load(`600 40px ${fonts.display}`),
+          document.fonts.load(`italic 400 40px ${fonts.display}`),
+          document.fonts.load(`500 40px ${fonts.body}`),
+        ]);
+        if (dead) return;
+        const world = new World(cv, art, fonts, Math.min(window.innerWidth, window.innerHeight) < 700);
+
+        const sections = [...el.querySelectorAll<HTMLElement>("[data-scene]")];
+        const beats = sections.map((s) =>
+          [...s.querySelectorAll<HTMLElement>("[data-beat]")].map((b) => {
+            const [a, z] = b.dataset.beat!.split(",").map(Number);
+            return { b, a, z, links: !!b.querySelector("a") };
+          })
+        );
+        let spans: { top: number; len: number }[] = [];
+        const measure = () => {
+          const vh = window.innerHeight;
+          world.resize(window.innerWidth, vh);
+          spans = sections.map((s) => {
+            const top = s.getBoundingClientRect().top + window.scrollY;
+            // the last section scrolls in like an ordinary page
+            return s.dataset.scene === "flow" ? { top: top - vh, len: vh } : { top, len: s.offsetHeight - vh };
+          });
+        };
+        measure();
+        await world.warm();
+        if (dead) return world.dispose();
+
+        const ease = (x: number) => {
+          const t = Math.min(1, Math.max(0, x));
+          return t * t * (3 - 2 * t);
+        };
+        let scroll = window.scrollY;
+        let last = performance.now();
+        const born = last;
+        let raf = 0;
+        const tick = (now: number) => {
+          raf = requestAnimationFrame(tick);
+          const dt = Math.min((now - last) / 1000, 0.05);
+          last = now;
+          const t = (now - born) / 1000;
+          scroll += (window.scrollY - scroll) * (1 - Math.exp(-dt * 7));
+          let T = 0;
+          spans.forEach((s, i) => {
+            const p = Math.min(1, Math.max(0, (scroll - s.top) / s.len));
+            if (scroll >= s.top) T = i + p;
+            beats[i].forEach(({ b, a, z, links }) => {
+              const f = Math.min(0.05, (z - a) * 0.3);
+              const on = a <= 0 ? 1 : ease((p - a) / f);
+              const off = z >= 1 ? 0 : ease((p - (z - f)) / f);
+              b.style.setProperty("--p", on.toFixed(3));
+              b.style.setProperty("--q", off.toFixed(3));
+              // links must leave the tab order when faded; plain copy stays readable to screen readers
+              if (links) b.style.visibility = on * (1 - off) > 0.002 ? "visible" : "hidden";
+            });
+          });
+          const sky = world.frame(T, Math.min(1, t / 3.4), t, dt, card.current?.getBoundingClientRect() ?? null);
+          el.style.setProperty("--sky", `#${sky.getHexString()}`);
+        };
+        const onMove = (e: PointerEvent) => world.point(e.clientX, e.clientY);
+        window.addEventListener("resize", measure);
+        window.addEventListener("pointermove", onMove, { passive: true });
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        raf = requestAnimationFrame(tick);
+        setMode("3d");
+        stop = () => {
+          cancelAnimationFrame(raf);
+          ro.disconnect();
+          window.removeEventListener("resize", measure);
+          window.removeEventListener("pointermove", onMove);
+          world.dispose();
+        };
+      } catch (e) {
+        console.error("3D scene unavailable, showing the plain page", e);
+        if (!dead) setMode("flat");
+      }
+    })();
+
+    return () => {
+      dead = true;
+      stop();
+    };
   }, []);
 
   const submit = async () => {
@@ -139,253 +243,178 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="bg-cream text-ink">
+    <div ref={root} data-mode={mode} className="wl text-ink">
+      <canvas ref={canvas} aria-hidden className="wl-canvas" />
+      <div aria-hidden className="wl-grain" />
+      <div aria-hidden className="wl-curtain">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="" className="h-28 w-28 object-contain" />
+      </div>
+      <noscript>
+        <style>{".wl-curtain{display:none}"}</style>
+      </noscript>
+
       {/* ——— Nav ——— */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-earth/25 bg-cream/80 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center gap-4 px-5 py-3">
-          <a href="#top" className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo.png"
-              alt="2N botanical monogram"
-              className="h-9 w-9 object-contain"
-            />
-            <span className="font-display text-lg font-semibold tracking-[0.18em]">
-              SECOND NATURE
-            </span>
-          </a>
-          <nav className="ml-auto hidden items-center gap-6 text-sm sm:flex">
-            {NAV.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                className="text-ink-muted transition-colors hover:text-olive-deep"
-              >
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <a
-            href="#rsvp"
-            className="gh-press ml-auto rounded-full bg-olive-deep px-5 py-1.5 text-sm text-cream transition-colors hover:bg-ink sm:ml-0"
-          >
-            RSVP
-          </a>
-        </div>
+      <header className="wl-nav">
+        <a href="#top" className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="2N botanical monogram" className="h-9 w-9 object-contain" />
+          <span className="hidden font-display text-lg font-semibold tracking-[0.18em] sm:inline">SECOND NATURE</span>
+        </a>
+        <nav className="ml-auto hidden items-center gap-7 text-sm sm:flex">
+          {NAV.map((n) => (
+            <a key={n.href} href={n.href} className="wl-link">
+              {n.label}
+            </a>
+          ))}
+        </nav>
+        <a href="#rsvp" className="wl-btn wl-btn-fill ml-auto px-5 py-1.5 sm:ml-0">
+          <span>RSVP</span>
+        </a>
       </header>
 
-      {/* ——— Hero ——— */}
-      <section
-        id="top"
-        className="ld-hero relative flex min-h-screen items-center justify-center overflow-hidden px-6"
-      >
-        {LANES.map((p, i) => (
-          <Petal
-            key={i}
-            lane={p}
-            index={i}
-            variant={petalStyle}
-            color={PETAL_COLORS[i % PETAL_COLORS.length]}
-            glyph={GLYPHS[i % GLYPHS.length]}
-          />
-        ))}
-
-        <div className="relative mx-auto max-w-2xl pb-16 pt-28 text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.png"
-            alt="2N botanical monogram"
-            className="ld-in-1 mx-auto h-28 w-28 object-contain sm:h-36 sm:w-36"
-          />
-          <p
-            className="ld-in-2 label-caps mt-7"
-            style={{ color: "var(--color-mauve)" }}
-          >
-            Plants · Spaces · People
-          </p>
-          <h1 className="ld-in-3 mt-4 font-display text-5xl font-semibold tracking-tight sm:text-7xl">
-            A more natural
-            <br />
-            tomorrow
-          </h1>
-          <div className="relative mx-auto mt-7 w-40 sm:w-56">
-            <div className="ld-in-rule h-px w-full bg-earth/60" />
-            <span className="ld-in-4 absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-mauve" />
-          </div>
-          <p className="ld-in-4 mx-auto mt-7 max-w-md font-display text-xl italic leading-relaxed text-ink-muted sm:text-2xl">
-            A San Diego studio reconnecting people with real life. Nature,
-            art, ritual, and one another.
-          </p>
-          <div className="ld-in-5 mt-10 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#rsvp"
-              className="gh-press rounded-full bg-olive-deep px-7 py-2.5 text-sm text-cream transition-colors hover:bg-ink"
-            >
-              Save me a seat ❀
-            </a>
-            <a
-              href="#nature"
-              className="gh-press rounded-full border border-earth/50 bg-white/50 px-7 py-2.5 text-sm transition-colors hover:border-olive-deep hover:text-olive-deep"
-            >
-              Look around
-            </a>
-          </div>
-        </div>
-
-        <a
-          href="#nature"
-          aria-label="Scroll to learn more"
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xl text-ink-muted transition-colors hover:text-olive-deep"
-        >
-          ↓
-        </a>
-      </section>
-
-      {/* ——— Our Nature ——— */}
-      <section id="nature" className="scroll-mt-20 px-6 py-24 sm:py-32">
-        <div className="mx-auto max-w-3xl text-center">
-          <Reveal>
-            <p className="label-caps">Our Nature</p>
-            <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Connection to nature isn&rsquo;t a trend.
-              <br />
-              It&rsquo;s in your biology.
-            </h2>
-            <p className="mx-auto mt-6 max-w-xl leading-relaxed text-ink-muted">
-              In an ever digitalizing world, Second Nature is a quiet
-              counterweight. Tangible things made by hand, evenings spent at
-              long tables, and small rituals that make life whimsical again.
-              It&rsquo;s not an app. It arrives in the mail, and it ends at
-              dinner.
-            </p>
-          </Reveal>
-
-          <div className="mt-14 grid gap-5 sm:grid-cols-3">
-            {PILLARS.map((p, i) => (
-              <Reveal key={p.title} delay={i * 120}>
-                <div className="arch h-full border border-earth/40 bg-white/60 px-6 pb-8 pt-10 shadow-sm">
-                  <Ornament name={p.ornament} className="gh-sway h-10 w-10" />
-                  <h3 className="mt-4 font-display text-2xl font-semibold">
-                    {p.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                    {p.copy}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ——— The Box ——— */}
-      <section
-        id="box"
-        className="scroll-mt-20 bg-sage/40 px-6 py-24 sm:py-32"
-      >
-        <div className="mx-auto max-w-4xl">
-          <Reveal className="text-center">
-            <p className="label-caps">The Box</p>
-            <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              A monthly mailer that makes
-              <br />
-              life whimsical again
-            </h2>
-            <p className="mx-auto mt-6 max-w-xl leading-relaxed text-ink-muted">
-              Each month carries a theme, and each box carries it to your
-              door. Printed, pressed, dried, and assembled by hand. No two
-              months are the same.
-            </p>
-          </Reveal>
-
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {BOX_ITEMS.map((item, i) => (
-              <Reveal key={item.title} delay={(i % 3) * 100}>
-                <div className="gh-card h-full rounded-2xl border border-earth/35 bg-cream px-5 py-6">
-                  <Ornament name={item.ornament} className="h-7 w-7" />
-                  <h3 className="mt-3 font-display text-xl font-semibold">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                    {item.copy}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal className="mt-12 text-center">
-            <p className="font-display text-lg italic text-ink-muted">
-              It also makes a lovely gift, a box that says
-              <span className="text-olive-deep">
-                {" "}
-                &ldquo;go outside, make something.&rdquo;
-              </span>
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ——— The Garden ——— */}
-      <section id="garden" className="scroll-mt-20 px-6 py-24 sm:py-32">
-        <div className="mx-auto max-w-3xl text-center">
-          <Reveal>
-            <p className="label-caps">The Garden</p>
-            <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Every month ends
-              <br />
-              at a long table
-            </h2>
-          </Reveal>
-
-          <Reveal className="mt-12">
-            <div className="mx-auto max-w-md">
-              <div className="flex items-end justify-center gap-2">
-                {Array.from({ length: 10 }).map((_, i) => (
-                  <span
-                    key={i}
-                    className={`gh-seat inline-block h-3.5 w-3.5 rounded-full border ${
-                      i % 3 === 1
-                        ? "border-mauve/50 bg-dusty-pink/70"
-                        : "border-olive-deep/60 bg-sage"
-                    }`}
-                    style={{ animationDelay: `${i * 0.08}s` }}
-                  />
+      <main>
+        {/* ——— Hero ——— the headline sits behind the canvas so petals pass in front of it */}
+        <section id="top" data-scene="hero" className="wl-scene" style={{ "--len": 2.4 } as React.CSSProperties}>
+          <div className="wl-stage wl-behind">
+            <Beat at={[0, 0.4]} className="wl-hero">
+              <h1 className="wl-h1" aria-label="A more natural tomorrow">
+                {["A more natural", "tomorrow"].map((line, row) => (
+                  <span key={line} aria-hidden className="block whitespace-nowrap">
+                    {[...line].map((ch, i) => (
+                      <span key={i} className="wl-char" style={{ animationDelay: `${0.5 + (row * 9 + i) * 0.055}s` }}>
+                        {ch === " " ? "\u00a0" : ch}
+                      </span>
+                    ))}
+                  </span>
                 ))}
+              </h1>
+            </Beat>
+          </div>
+          <div className="wl-stage wl-over">
+            <Beat at={[0, 0.34]} className="wl-hero">
+              <p className="wl-enter label-caps wl-hero-top" style={{ color: "var(--color-ink)", animationDelay: "0.4s" }}>
+                Plants · Spaces · People
+              </p>
+              <div className="wl-hero-low">
+                <p className="wl-enter max-w-md font-display text-xl italic leading-relaxed sm:text-2xl" style={{ animationDelay: "1.7s" }}>
+                  A San Diego studio reconnecting people with real life. Nature,
+                  art, ritual, and one another.
+                </p>
+                <div className="wl-enter mt-7 flex flex-wrap items-center gap-3" style={{ animationDelay: "2.1s" }}>
+                  <a href="#rsvp" className="wl-btn wl-btn-fill px-7 py-3">
+                    <span>Save me a seat ❀</span>
+                  </a>
+                  <a href="#nature" className="wl-btn wl-btn-line px-7 py-3">
+                    <span>Look around</span>
+                  </a>
+                </div>
               </div>
-              <div className="gh-tabletop mx-auto mt-2 h-1 w-full rounded-full bg-earth/50" />
-            </div>
-          </Reveal>
+              <a href="#nature" aria-label="Scroll to learn more" className="wl-down">
+                ↓
+              </a>
+            </Beat>
+          </div>
+        </section>
 
-          <Reveal delay={150}>
-            <p className="mx-auto mt-10 max-w-xl leading-relaxed text-ink-muted">
-              The Garden is our monthly dinner party. Ten invited guests, each
-              with a plus one. Twenty people, flowers down the table, a menu
-              built around the month&rsquo;s theme. You arrive knowing one
-              person and leave knowing twenty.
-            </p>
-            <p className="mx-auto mt-5 max-w-xl leading-relaxed text-ink-muted">
-              And it&rsquo;s only the beginning. Ceramics lessons, wine
-              tastings, and other excuses to be somewhere real are on the way.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+        {/* ——— Our Nature ——— */}
+        <section data-scene="nature" className="wl-scene" style={{ "--len": 5.4 } as React.CSSProperties}>
+          <span id="nature" className="wl-anchor" style={{ "--at": 0.1 } as React.CSSProperties} />
+          <div className="wl-stage wl-over">
+            <Beat at={[0.01, 0.27]} className="wl-center">
+              <p className="label-caps">Our Nature</p>
+              <h2 className="wl-h2 mt-5">
+                <Rise lines={["Connection to nature isn’t a trend.", "It’s in your biology."]} />
+              </h2>
+              <p className="wl-body mx-auto mt-7 max-w-xl">
+                In an ever digitalizing world, Second Nature is a quiet
+                counterweight. Tangible things made by hand, evenings spent at
+                long tables, and small rituals that make life whimsical again.
+                It&rsquo;s not an app. It arrives in the mail, and it ends at
+                dinner.
+              </p>
+            </Beat>
+            {PILLARS.map((p) => (
+              <Beat key={p.title} at={p.at} className={`wl-aside wl-${p.side}`}>
+                <Ornament name={p.ornament} className="wl-orn" />
+                <h3 className="wl-h3 mt-5">
+                  <Rise lines={[p.title]} />
+                </h3>
+                <p className="wl-body mt-4">{p.copy}</p>
+              </Beat>
+            ))}
+          </div>
+        </section>
 
-      {/* ——— RSVP ——— */}
-      <section
-        id="rsvp"
-        className="ld-hero scroll-mt-20 px-6 pb-28 pt-24 sm:pt-32"
-      >
-        <div className="mx-auto w-full max-w-md">
-          <Reveal>
-            <div className="arch border border-earth/40 bg-white/70 px-7 pb-10 pt-12 text-center shadow-sm sm:px-10">
+        {/* ——— The Box ——— */}
+        <section data-scene="box" className="wl-scene" style={{ "--len": 8.4 } as React.CSSProperties}>
+          <span id="box" className="wl-anchor" style={{ "--at": 0.09 } as React.CSSProperties} />
+          <div className="wl-stage wl-over">
+            <Beat at={[0.03, 0.2]} className="wl-top">
+              <p className="label-caps">The Box</p>
+              <h2 className="wl-h2 mt-4">
+                <Rise lines={["A monthly mailer that makes", "life whimsical again"]} />
+              </h2>
+              <p className="wl-body mx-auto mt-5 max-w-xl">
+                Each month carries a theme, and each box carries it to your
+                door. Printed, pressed, dried, and assembled by hand. No two
+                months are the same.
+              </p>
+            </Beat>
+            {BOX_ITEMS.map((item, i) => (
+              <Beat
+                key={item.title}
+                at={[GIFT_START + i * GIFT_STEP - 0.005, GIFT_START + (i + 1) * GIFT_STEP - 0.005]}
+                className={`wl-aside wl-${i % 2 ? "right" : "left"}`}
+              >
+                <Ornament name={item.ornament} className="wl-orn" />
+                <h3 className="wl-h3 mt-5">
+                  <Rise lines={[item.title]} />
+                </h3>
+                <p className="wl-body mt-4">{item.copy}</p>
+              </Beat>
+            ))}
+            <Beat at={[0.885, 0.99]} className="wl-top">
+              <p className="wl-quote">
+                It also makes a lovely gift, a box that says
+                <span className="block text-olive-deep"> &ldquo;go outside, make something.&rdquo;</span>
+              </p>
+            </Beat>
+          </div>
+        </section>
+
+        {/* ——— The Garden ——— */}
+        <section data-scene="garden" className="wl-scene" style={{ "--len": 5 } as React.CSSProperties}>
+          <span id="garden" className="wl-anchor" style={{ "--at": 0.14 } as React.CSSProperties} />
+          <div className="wl-stage wl-over">
+            <Beat at={[0.05, 0.28]} className="wl-top">
+              <p className="label-caps">The Garden</p>
+              <h2 className="wl-h2 mt-4">
+                <Rise lines={["Every month ends", "at a long table"]} />
+              </h2>
+            </Beat>
+            <Beat at={[0.33, 0.58]} className="wl-aside wl-left">
+              <p className="wl-body">
+                The Garden is our monthly dinner party. Ten invited guests, each
+                with a plus one. Twenty people, flowers down the table, a menu
+                built around the month&rsquo;s theme. You arrive knowing one
+                person and leave knowing twenty.
+              </p>
+            </Beat>
+            <Beat at={[0.62, 0.84]} className="wl-aside wl-right">
+              <p className="wl-body">
+                And it&rsquo;s only the beginning. Ceramics lessons, wine
+                tastings, and other excuses to be somewhere real are on the way.
+              </p>
+            </Beat>
+          </div>
+        </section>
+
+        {/* ——— RSVP ——— the garland is hung around this card by the scene */}
+        <section id="rsvp" data-scene="flow" className="wl-rsvp">
+          <div ref={card} className="arch wl-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/logo.png"
-                alt="2N botanical monogram"
-                className="mx-auto h-16 w-16 object-contain"
-              />
+              <img src="/logo.png" alt="2N botanical monogram" className="mx-auto h-16 w-16 object-contain" />
               <p className="label-caps mt-4">Join us</p>
 
               {form === "done" ? (
@@ -469,13 +498,12 @@ export default function LandingPage() {
                   </div>
                 </>
               )}
-            </div>
-          </Reveal>
-        </div>
-      </section>
+          </div>
+        </section>
+      </main>
 
       {/* ——— Footer ——— */}
-      <footer className="border-t border-earth/25 px-6 py-10 text-center">
+      <footer className="border-t border-earth/25 relative z-[3] px-6 py-10 text-center">
         <p className="font-display text-lg italic text-ink-muted">
           a more natural tomorrow
         </p>
