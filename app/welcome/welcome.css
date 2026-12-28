@@ -15,11 +15,24 @@
 }
 .wl-canvas {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 2;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   pointer-events: none;
+}
+body:has(.wl) {
+  background: #dfded1;
+}
+/* paper grain over the pictures, which also hides compression steps in the soft shadows */
+.wl::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 100vh;
+  pointer-events: none;
+  background: url(/landing/grain.webp) 0 0 / 160px;
 }
 /* ——— curtain: the monogram blooms while the garden loads ——— */
 .wl-curtain {
@@ -167,6 +180,8 @@
   --p: 0;
   --q: 0;
   position: absolute;
+  /* its own layer: without it Safari can leave faded words painted on screen */
+  will-change: opacity, transform;
   opacity: calc(var(--p) * (1 - var(--q)));
   transform: translateY(calc((1 - var(--p)) * 28px - var(--q) * 46px));
 }
@@ -375,20 +390,29 @@
 @media (max-aspect-ratio: 1/1) {
   .wl-hero,
   .wl-aside {
-    inset: auto 0 0;
+    /* 100vh runs behind the browser's bottom bar; svh is what can be seen above it */
+    inset: auto 0 calc(100vh - 100svh);
     width: auto;
     justify-content: flex-start;
-    height: 48vh;
-    padding: 4.5rem 1.5rem 0;
+    height: auto;
+    min-height: 48svh;
+    padding: 4.25rem 1.5rem 1.25rem;
+    box-shadow: 0 9rem 0 var(--wall);
     /* the scene fades to paper before the words begin */
-    background: linear-gradient(transparent, var(--wall) 2rem);
+    background: linear-gradient(transparent, var(--wall) 1.625rem);
   }
-  .wl-hero {
-    height: 47vh;
-    padding-top: 4.5rem;
+  .wl {
+    --lead: 1.25rem;
+  }
+  .wl-nav {
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+  .wl-nav[data-seated] {
+    opacity: 0;
+    visibility: hidden;
   }
   .wl-h1 {
-    margin: 1rem 0;
+    margin: 0.75rem 0;
     font-size: 13vw;
   }
   .wl-actions {
@@ -402,11 +426,11 @@
     display: none;
   }
   .wl-center {
-    inset: 20vh 0 auto;
+    inset: 43vw 0 auto;
     width: 64vw;
   }
   .wl-h2 {
-    font-size: 9.5vw;
+    font-size: 8.9vw;
   }
   .wl-h3 {
     font-size: 8vw;
@@ -416,9 +440,11 @@
   }
   /* the box sits high on a phone, so its words go under it */
   [data-scene="box"] .wl-top {
-    inset: 53vh 0 0;
-    padding-top: 5vh;
-    background: linear-gradient(transparent, var(--wall) 2.5rem);
+    inset: auto 0 calc(100vh - 100svh);
+    min-height: 47svh;
+    padding: 4.25rem 1.5rem 1.25rem;
+    background: linear-gradient(transparent, var(--wall) 1.625rem);
+    box-shadow: 0 9rem 0 var(--wall);
   }
   .wl-quote {
     font-size: 7vw;
@@ -436,6 +462,50 @@
   .wl-garland {
     top: 0.5rem;
     width: 180vw;
+  }
+}
+
+/* ——— a phone on its side: very little height, so only the essentials ——— */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .wl {
+    --lead: 1.125rem;
+  }
+  .wl-nav {
+    padding-block: 0.5rem;
+  }
+  .wl-nav nav,
+  .wl-down,
+  .wl-stage :is(.label-caps, .wl-label) {
+    display: none;
+  }
+  .wl-nav .wl-btn {
+    margin-left: auto;
+  }
+  .wl-h1 {
+    margin: 2rem 0 0.75rem;
+  }
+  .wl-actions {
+    margin-top: 1rem;
+  }
+  .wl-h2 {
+    font-size: 1.75rem;
+  }
+  .wl-h3 {
+    font-size: 1.5rem;
+  }
+  .wl-body {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .wl-top,
+  .wl-high {
+    top: 3.5rem;
+  }
+  .wl-seal {
+    width: 3rem;
+    height: 3rem;
+    margin-left: -0.5rem;
   }
 }
 
@@ -465,6 +535,7 @@
   }
   .wl-beat {
     --p: 1;
+    will-change: auto;
     width: auto;
     max-width: 44rem;
     margin: 0 auto 3.5rem;

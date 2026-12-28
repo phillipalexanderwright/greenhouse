@@ -5,10 +5,10 @@
 // Each clip owns [from, to]; neighbours dissolve across the boundary. Gift clips must match
 // GIFT_START / GIFT_STEP in app/welcome/page.tsx.
 const G = (i: number) => 2.27 + i * 0.096;
-type Clip = { name: string; n: number; from: number; to: number; right?: boolean };
+type Clip = { name: string; n: number; from: number; to: number; right?: boolean; sky?: boolean };
 const CLIPS: Clip[] = [
   { name: "hero", n: 72, from: 0, to: 0.8 },
-  { name: "nature", n: 36, from: 0.8, to: 1.33 },
+  { name: "nature", n: 36, from: 0.8, to: 1.33, sky: true },
   { name: "plants", n: 28, from: 1.33, to: 1.585, right: true },
   { name: "spaces", n: 28, from: 1.585, to: 1.79, right: false },
   { name: "people", n: 28, from: 1.79, to: 1.985, right: true },
@@ -20,7 +20,7 @@ const CLIPS: Clip[] = [
   { name: "flash", n: 22, from: G(4), to: G(5), right: true },
   { name: "prompts", n: 22, from: G(5), to: G(6), right: false },
   { name: "gift", n: 24, from: G(6), to: 3 },
-  { name: "garden", n: 36, from: 3, to: 3.31 },
+  { name: "garden", n: 36, from: 3, to: 3.31, sky: true },
   { name: "seat", n: 28, from: 3.31, to: 3.6, right: true },
   { name: "clay", n: 28, from: 3.6, to: 3.94, right: false },
 ];
@@ -129,9 +129,11 @@ export class Film {
     const s = Math.max(w / bmp.width, h / bmp.height);
     // when the picture is cropped, crop the empty side where the words sit
     const x = (w - bmp.width * s) * (r.right === undefined || this.set === "p" ? 0.5 : r.right ? 1 : 0);
+    // on a phone these two carry their words at the top, so a short screen crops the bottom
+    const y = (h - bmp.height * s) * (r.sky && this.set === "p" ? 0 : 0.5);
     const put = (b: ImageBitmap, a: number) => {
       this.ctx.globalAlpha = a;
-      this.ctx.drawImage(b, x, (h - b.height * s) / 2, b.width * s, b.height * s);
+      this.ctx.drawImage(b, x, y, b.width * s, b.height * s);
     };
     return { key: `${r.name}${best}+${mix.toFixed(2)}@${alpha.toFixed(2)}`, draw: () => {
       put(bmp, alpha);

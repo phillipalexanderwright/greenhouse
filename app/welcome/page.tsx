@@ -110,6 +110,7 @@ export default function LandingPage() {
   const [interest, setInterest] = useState<"box" | "garden" | "both">("both");
   const [note, setNote] = useState("");
   const [form, setForm] = useState<FormState>("idle");
+  const [seated, setSeated] = useState(false);
 
   useEffect(() => {
     const el = root.current!;
@@ -139,7 +140,8 @@ export default function LandingPage() {
         const form = [...document.querySelectorAll<HTMLElement>(".wl-card, .wl footer")];
         let spans: { top: number; len: number }[] = [];
         const measure = () => {
-          const vh = window.innerHeight;
+          // not innerHeight: that changes as a phone's browser bar slides away
+          const vh = el.querySelector<HTMLElement>(".wl-stage")!.offsetHeight;
           film.resize(window.innerWidth, vh);
           petals.resize(window.innerWidth, vh);
           spans = sections.map((s) => {
@@ -212,6 +214,13 @@ export default function LandingPage() {
     };
   }, []);
 
+  // on a phone the floating header would sit on the form, so it steps aside there
+  useEffect(() => {
+    const seen = new IntersectionObserver(([e]) => setSeated(e.isIntersecting), { rootMargin: "0px 0px -50% 0px" });
+    seen.observe(root.current!.querySelector(".wl-card")!);
+    return () => seen.disconnect();
+  }, []);
+
   const submit = async () => {
     if (!name.trim() || !email.trim()) return;
     if (!supabase) {
@@ -246,7 +255,7 @@ export default function LandingPage() {
       </noscript>
 
       {/* ——— Nav ——— */}
-      <header className="wl-nav">
+      <header className="wl-nav" data-seated={seated || undefined}>
         <a href="#top" className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="2N botanical monogram" className="h-9 w-9 object-contain" />
@@ -435,13 +444,22 @@ export default function LandingPage() {
                     about the next box and the next table.
                   </p>
 
-                  <div className="mt-7 space-y-3 text-left">
+                  <form
+                    className="mt-7 space-y-3 text-left"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      submit();
+                    }}
+                  >
                     <input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Name"
                       aria-label="Name"
                       autoComplete="name"
+                      required
+                      pattern=".*\S.*"
+                      title="Your name"
                       className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2.5 outline-none placeholder:text-ink-muted focus:border-olive-deep"
                     />
                     <input
@@ -451,6 +469,7 @@ export default function LandingPage() {
                       placeholder="Email"
                       aria-label="Email"
                       autoComplete="email"
+                      required
                       className="w-full rounded-lg border border-earth/40 bg-white/80 px-3 py-2.5 outline-none placeholder:text-ink-muted focus:border-olive-deep"
                     />
                     <div className="flex rounded-full border border-earth/40 bg-cream p-1">
@@ -463,6 +482,7 @@ export default function LandingPage() {
                       ).map(([val, label]) => (
                         <button
                           key={val}
+                          type="button"
                           onClick={() => setInterest(val)}
                           aria-pressed={interest === val}
                           className={`flex-auto rounded-full px-2 py-2.5 transition-colors ${
@@ -484,10 +504,8 @@ export default function LandingPage() {
                       className="w-full resize-none rounded-lg border border-earth/40 bg-white/80 px-3 py-2.5 outline-none placeholder:text-ink-muted focus:border-olive-deep"
                     />
                     <button
-                      onClick={submit}
-                      disabled={
-                        form === "saving" || !name.trim() || !email.trim()
-                      }
+                      type="submit"
+                      disabled={form === "saving"}
                       className="gh-press w-full rounded-full bg-olive-deep py-2.5 text-cream transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {form === "saving" ? "Planting…" : "Save my seat"}
@@ -497,7 +515,7 @@ export default function LandingPage() {
                         Something wilted. Please try again.
                       </p>
                     )}
-                  </div>
+                  </form>
                 </>
               )}
           </div>
