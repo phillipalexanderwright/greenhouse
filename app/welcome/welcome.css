@@ -502,6 +502,20 @@ body:has(.wl) {
   .wl-high {
     top: 3.5rem;
   }
+  [data-scene="garden"] .wl-top {
+    top: 2.25rem;
+  }
+  .wl-high .wl-h3 {
+    font-size: 1.375rem;
+  }
+  /* stops 2rem short of the wine glass */
+  .wl-wide .wl-body {
+    margin-top: 0.25rem;
+    max-width: calc(36vw - 2rem);
+  }
+  .wl-right.wl-high {
+    width: 36vw;
+  }
   .wl-seal {
     width: 3rem;
     height: 3rem;
