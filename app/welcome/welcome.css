@@ -502,8 +502,13 @@ body:has(.wl) {
   .wl-high {
     top: 3.5rem;
   }
-  [data-scene="garden"] .wl-top {
+  .wl-top:has(.wl-h2) {
     top: 2.25rem;
+  }
+  /* between the ferns of the arch, and above the browser's bars */
+  .wl-center {
+    inset: 5.5rem 0 calc(100vh - 100svh);
+    width: 35vw;
   }
   .wl-high .wl-h3 {
     font-size: 1.375rem;
@@ -511,7 +516,7 @@ body:has(.wl) {
   /* stops 2rem short of the wine glass */
   .wl-wide .wl-body {
     margin-top: 0.25rem;
-    max-width: calc(36vw - 2rem);
+    max-width: max(36vw - 2rem, 15.5rem);
   }
   .wl-right.wl-high {
     width: 36vw;

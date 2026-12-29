@@ -11,7 +11,7 @@ const CLIPS: Clip[] = [
   { name: "nature", n: 36, from: 0.8, to: 1.33, top: "p" },
   { name: "plants", n: 28, from: 1.33, to: 1.585, right: true },
   { name: "spaces", n: 28, from: 1.585, to: 1.79, right: false },
-  { name: "people", n: 28, from: 1.79, to: 1.985, right: true },
+  { name: "people", n: 28, from: 1.79, to: 1.985, right: true, top: "d" },
   { name: "boxopen", n: 48, from: 1.985, to: G(0) },
   { name: "postcards", n: 22, from: G(0), to: G(1), right: true },
   { name: "dried", n: 22, from: G(1), to: G(2), right: false },
@@ -126,11 +126,14 @@ export class Film {
     const bmp = r.frames.get(best);
     if (!bmp || alpha <= 0) return "";
     const { width: w, height: h } = this.canvas;
-    const s = Math.max(w / bmp.width, h / bmp.height);
-    // when the picture is cropped, crop the empty side where the words sit
-    const x = (w - bmp.width * s) * (r.right === undefined || this.set === "p" ? 0.5 : r.right ? 1 : 0);
+    const fit = Math.max(w / bmp.width, h / bmp.height);
+    const top = r.top?.includes(this.set);
+    // a tiny phone on its side needs a bigger picture, or there is no room for words above the table
+    const s = top ? Math.max(fit, (480 * h) / this.canvas.clientHeight / bmp.height) : fit;
+    // when the picture is cropped, crop the empty side where the words sit; when enlarged, keep it
+    const x = (w - bmp.width * s) * (r.right === undefined || this.set === "p" ? 0.5 : r.right === (s === fit) ? 1 : 0);
     // where the words sit at the top (p: phone pictures, d: wide ones), a short screen crops the bottom
-    const y = (h - bmp.height * s) * (r.top?.includes(this.set) ? 0 : 0.5);
+    const y = (h - bmp.height * s) * (top ? 0 : 0.5);
     const put = (b: ImageBitmap, a: number) => {
       this.ctx.globalAlpha = a;
       this.ctx.drawImage(b, x, y, b.width * s, b.height * s);
