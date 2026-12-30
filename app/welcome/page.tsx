@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import "./welcome.css";
 
-// Must match the gift clips in components/landing/film.ts.
+// Must match the stops along the table in components/landing/film.ts.
 const GIFT_START = 0.27;
-const GIFT_STEP = 0.096;
+const GIFT_STEP = 0.098;
+const GIFT_REST = 0.053;
 
 const NAV = [
   { href: "#nature", label: "Our Nature" },
@@ -16,41 +17,52 @@ const NAV = [
 
 const PILLARS = [
   {
-    seal: "/ornaments/cameo-sprig.svg",
+    seal: "/landing/seal-sprig.webp",
     title: "Plants",
     copy: "Dried flowers in the box, fresh ones down the table",
-    at: [0.37, 0.57],
+    at: [0.345, 0.515],
     side: "left",
   },
   {
-    seal: "/landing/seal-window.svg",
+    seal: "/landing/seal-window.webp",
     title: "Spaces",
     copy: "A long table, candles, clay bowls. Rooms that are hard to leave.",
-    at: [0.6, 0.78],
+    at: [0.592, 0.758],
     side: "right",
   },
   {
-    seal: "/landing/seal-glasses.svg",
+    seal: "/landing/seal-glasses.webp",
     title: "People",
     copy: "Ten guests. Each one brings someone.",
-    at: [0.8, 0.97],
+    at: [0.832, 0.965],
     side: "left",
   },
 ];
 
 const BOX_ITEMS = [
-  { title: "Embossed postcards", copy: "Hand drawn, pressed into cream paper, made to be mailed" },
-  { title: "Dried flowers", copy: "A small bouquet from the season, dried to last" },
-  { title: "A poem", copy: "Something short enough to memorize, good enough to want to" },
-  { title: "Song of the month", copy: "One song, and the playlist that goes with it" },
-  { title: "Flash tattoo ideas", copy: "Small designs, in case you’re feeling brave" },
-  { title: "Things to try", copy: "Draw this, write that, plant something" },
+  { title: ["Embossed", "postcards"], copy: "Hand drawn, pressed into cream paper, made to be mailed" },
+  { title: ["Dried", "flowers"], copy: "A small bouquet from the season, dried to last" },
+  { title: ["A poem"], copy: "Something short enough to memorize, good enough to want to" },
+  { title: ["Song of", "the month"], copy: "One song, and the playlist that goes with it" },
+  { title: ["Flash", "tattoo", "ideas"], copy: "Small designs, in case you’re feeling brave" },
+  { title: ["Things", "to try"], copy: "Draw this, write that, plant something" },
 ];
 
 type FormState = "idle" | "saving" | "done" | "error";
 // loading: curtain down · 3d: scroll drives the scenes · flat: plain page with
 // stills, for reduced motion or when the scenes cannot run
 type Mode = "loading" | "3d" | "flat";
+
+// how long a beat's words take to come and go, in section progress
+const fade = (a: number, z: number) => Math.min(0.05, (z - a) * 0.3);
+const wallAt = (T: number) => {
+  const i = WALL.findIndex(([t]) => t > T);
+  const [a, b] = i < 0 ? [WALL.at(-1)!, WALL.at(-1)!] : i ? [WALL[i - 1], WALL[i]] : [WALL[0], WALL[0]];
+  const k = b[0] > a[0] ? (T - a[0]) / (b[0] - a[0]) : 0;
+  return `rgb(${a[1].map((v, c) => Math.round(v + (b[1][c] - v) * k)).join(" ")})`;
+};
+// the candlelit tables, where the words turn cream: the seat, and on phones the clay after it
+const DUSK = [3.315, 3.615, 3.93];
 
 // Words that rise one after another as their beat arrives (--p, set per frame).
 function Rise({ lines }: { lines: string[] }) {
@@ -98,7 +110,30 @@ function Still({ clip, frame, side }: { clip: string; frame: number; side?: "lef
 }
 
 const PILLAR_CLIPS = ["plants", "spaces", "people"];
-const GIFT_CLIPS = ["postcards", "dried", "poem", "song", "flash", "prompts"];
+
+// The wall behind the words through the day, as [T, colour]; phones fade the picture into it.
+// Below zero is the dawn, while the lily opens. Measured from the renders by look-test/blender/wall.py;
+// the seat and clay tables are taken down into shadow so cream words read on them.
+const WALL: [number, number[]][] = [
+  [-1, [146, 152, 156]],
+  [-0.63, [166, 171, 171]],
+  [-0.26, [185, 192, 190]],
+  [0, [189, 197, 194]],
+  [0.77, [185, 192, 189]],
+  [1.33, [201, 208, 208]],
+  [1.53, [198, 205, 204]],
+  [1.58, [188, 178, 159]],
+  [1.76, [176, 163, 140]],
+  [1.83, [190, 160, 125]],
+  [1.97, [191, 162, 128]],
+  [2.03, [170, 181, 151]],
+  [2.395, [168, 178, 145]],
+  [2.689, [164, 173, 137]],
+  [2.93, [163, 169, 134]],
+  [3.36, [124, 83, 45]],
+  [3.9, [124, 85, 48]],
+  [3.99, [223, 222, 209]],
+];
 
 export default function LandingPage() {
   const root = useRef<HTMLDivElement>(null);
@@ -160,6 +195,21 @@ export default function LandingPage() {
         };
         let scroll = window.scrollY;
         let last = performance.now();
+        let seen = scroll;
+        let still = last;
+        let wall = "";
+        const stages = [...el.querySelectorAll<HTMLElement>(".wl-stage")];
+        // where every word of a scene is fully in, in T
+        const rests = beats.flatMap((bs, i) => bs.map(({ a, z }) => [i + (a <= 0 ? 0 : a + fade(a, z)), i + (z >= 1 ? 1 : z - fade(a, z))]));
+        // stopping between two scenes glides on to the nearer one, so nobody is left looking at a blur
+        const settle = (y: number) => {
+          const i = spans.findLastIndex((s) => y >= s.top);
+          if (i < 0 || i >= spans.length - 1 || y > spans[i].top + spans[i].len) return y;
+          const px = (T: number) => spans[Math.floor(T)].top + (T % 1) * spans[Math.floor(T)].len;
+          if (rests.some(([a, z]) => y >= px(a) && y <= px(z))) return y;
+          const near = rests.flat().map(px).reduce((m, v) => (Math.abs(v - y) < Math.abs(m - y) ? v : m));
+          return Math.abs(near - y) < 0.32 * window.innerHeight ? near : y;
+        };
         const born = last;
         let raf = 0;
         const tick = (now: number) => {
@@ -167,7 +217,10 @@ export default function LandingPage() {
           const dt = Math.min((now - last) / 1000, 0.05);
           last = now;
           const t = (now - born) / 1000;
-          const step = (window.scrollY - scroll) * (1 - Math.exp(-dt * 7));
+          if (window.scrollY !== seen) still = now;
+          seen = window.scrollY;
+          const goal = now - still > 260 ? settle(seen) : seen;
+          const step = (goal - scroll) * (1 - Math.exp(-dt * 7));
           scroll += step;
           let T = 0;
           spans.forEach((s, i) => {
@@ -175,7 +228,7 @@ export default function LandingPage() {
             if (scroll >= s.top) T = i + p;
             beats[i].forEach((beat) => {
               const { b, a, z, links } = beat;
-              const f = Math.min(0.05, (z - a) * 0.3);
+              const f = fade(a, z);
               const on = a <= 0 ? 1 : ease((p - a) / f);
               const off = z >= 1 ? 0 : ease((p - (z - f)) / f);
               b.style.setProperty("--p", on.toFixed(3));
@@ -185,6 +238,10 @@ export default function LandingPage() {
               if (links) b.style.visibility = beat.on ? "visible" : "hidden";
             });
           });
+          const tone = wallAt(T || ease(t / 3) - 1);
+          if (tone !== wall) stages.forEach((s) => s.style.setProperty("--wall", tone));
+          wall = tone;
+          el.toggleAttribute("data-dusk", T > DUSK[0] && T < DUSK[window.innerWidth > window.innerHeight ? 1 : 2]);
           film.frame(T, ease(t / 3));
           const words = beats.flat().filter((x) => x.on).flatMap((x) => x.words.map((n) => n.getBoundingClientRect()));
           if (T >= 3.9) words.push(...form.map((n) => n.getBoundingClientRect()));
@@ -315,10 +372,10 @@ export default function LandingPage() {
         </section>
 
         {/* ——— Our Nature ——— */}
-        <section data-scene="nature" className="wl-scene" style={{ "--len": 5.4 } as React.CSSProperties}>
+        <section data-scene="nature" className="wl-scene" style={{ "--len": 6 } as React.CSSProperties}>
           <span id="nature" className="wl-anchor" style={{ "--at": 0.1 } as React.CSSProperties} />
           <div className="wl-stage">
-            <Beat at={[0.01, 0.27]} className="wl-center">
+            <Beat at={[0.02, 0.255]} className="wl-center">
               <p className="wl-label">Our Nature</p>
               <h2 className="wl-h2 mt-5">
                 <Rise lines={["It was always", "second nature"]} />
@@ -331,9 +388,9 @@ export default function LandingPage() {
               <Still clip="nature" frame={20} />
             </Beat>
             {PILLARS.map((p, i) => (
-              <Beat key={p.title} at={p.at} className={`wl-aside wl-${p.side} ${p.title === "People" ? "wl-high" : ""}`}>
+              <Beat key={p.title} at={p.at} className={`wl-aside wl-item wl-${p.side} ${p.title === "People" ? "wl-high" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.seal} alt="" className="wl-seal" />
+                <img src={p.seal} alt="" width={360} height={482} loading="lazy" className="wl-seal" />
                 <h3 className="wl-h3 mt-5">
                   <Rise lines={[p.title]} />
                 </h3>
@@ -345,10 +402,10 @@ export default function LandingPage() {
         </section>
 
         {/* ——— The Box ——— */}
-        <section data-scene="box" className="wl-scene" style={{ "--len": 8.4 } as React.CSSProperties}>
+        <section data-scene="box" className="wl-scene" style={{ "--len": 9.4 } as React.CSSProperties}>
           <span id="box" className="wl-anchor" style={{ "--at": 0.09 } as React.CSSProperties} />
           <div className="wl-stage">
-            <Beat at={[0.03, 0.155]} className="wl-top">
+            <Beat at={[0.032, 0.21]} className="wl-top">
               <p className="wl-label">The Box</p>
               <h2 className="wl-h2 mt-4">
                 <Rise lines={["A box of small handmade", "things, once a month"]} />
@@ -357,43 +414,43 @@ export default function LandingPage() {
                 Every month has a theme, and everything inside follows it.
                 Printed, pressed, dried and packed by hand.
               </p>
-              <Still clip="boxopen" frame={47} />
+              <Still clip="table" frame={35} />
             </Beat>
             {BOX_ITEMS.map((item, i) => (
               <Beat
-                key={item.title}
-                at={[GIFT_START + i * GIFT_STEP + 0.004, GIFT_START + (i + 1) * GIFT_STEP - 0.01]}
-                className={`wl-aside wl-${i % 2 ? "right" : "left"}`}
+                key={item.copy}
+                at={[GIFT_START + i * GIFT_STEP - 0.01, GIFT_START + i * GIFT_STEP + GIFT_REST + 0.006]}
+                className={`wl-aside wl-item wl-${i % 2 ? "right" : "left"}`}
               >
                 <p className="wl-label">Fig. {i + 1}</p>
                 <h3 className="wl-h3 mt-2">
-                  <Rise lines={[item.title]} />
+                  <Rise lines={item.title} />
                 </h3>
                 <p className="wl-body mt-4">{item.copy}</p>
-                <Still clip={GIFT_CLIPS[i]} frame={18} side={i % 2 ? "left" : "right"} />
+                <Still clip="table" frame={53 + i * 21} side={i % 2 ? "left" : "right"} />
               </Beat>
             ))}
-            <Beat at={[0.885, 0.99]} className="wl-top">
+            <Beat at={[0.855, 0.965]} className="wl-top">
               <p className="wl-quote">
                 Or send one to someone who needs to go outside
               </p>
-              <Still clip="gift" frame={14} />
+              <Still clip="table" frame={185} />
             </Beat>
           </div>
         </section>
 
         {/* ——— The Garden ——— */}
-        <section data-scene="garden" className="wl-scene" style={{ "--len": 5 } as React.CSSProperties}>
+        <section data-scene="garden" className="wl-scene" style={{ "--len": 5.6 } as React.CSSProperties}>
           <span id="garden" className="wl-anchor" style={{ "--at": 0.14 } as React.CSSProperties} />
           <div className="wl-stage">
-            <Beat at={[0.05, 0.28]} className="wl-top">
+            <Beat at={[0.05, 0.265]} className="wl-top">
               <p className="wl-label">The Garden</p>
               <h2 className="wl-h2 mt-4">
                 <Rise lines={["Every month ends", "at a long table"]} />
               </h2>
               <Still clip="garden" frame={18} />
             </Beat>
-            <Beat at={[0.33, 0.58]} className="wl-aside wl-left wl-high wl-wide">
+            <Beat at={[0.365, 0.565]} className="wl-aside wl-left wl-high wl-wide">
               <h3 className="wl-h3">
                 <Rise lines={["Arrive knowing one person,", "leave knowing the whole table"]} />
               </h3>
@@ -403,7 +460,7 @@ export default function LandingPage() {
               </p>
               <Still clip="seat" frame={14} side="right" />
             </Beat>
-            <Beat at={[0.62, 0.84]} className="wl-aside wl-right wl-high">
+            <Beat at={[0.665, 0.85]} className="wl-aside wl-right wl-high">
               <h3 className="wl-h3">
                 <Rise lines={["Clay and wine are next"]} />
               </h3>

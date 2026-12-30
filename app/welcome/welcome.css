@@ -229,14 +229,93 @@ body:has(.wl) {
   justify-content: flex-start;
 }
 .wl-seal {
-  width: 4rem;
-  height: 4rem;
-  /* the oval sits inside a square drawing; line its edge up with the words */
-  margin-left: -0.65rem;
+  width: auto;
+  height: clamp(6rem, 15vh, 8.5rem);
   transform: rotate(calc((1 - var(--p)) * -90deg)) scale(calc(0.4 + var(--p) * 0.6));
 }
 
+/* the pieces in the box: one large word to a line */
+.wl-item {
+  width: 32vw;
+}
+.wl-item .wl-h3 {
+  font-size: min(7vw, 14.5vh);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.wl-item .wl-body {
+  max-width: 27rem;
+  margin-top: max(1rem, 2.7vh);
+}
+/* the table is close under these words */
+.wl-item.wl-high .wl-seal {
+  height: clamp(5rem, 12vh, 7rem);
+}
+/* small laptops: the picture is cropped closer, so the words keep further in */
+@media (max-width: 1250px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  .wl-high {
+    top: 5.75rem;
+  }
+  /* clear of the chair */
+  .wl-wide .wl-h3 {
+    font-size: 2.7vw;
+  }
+  .wl-wide .wl-body {
+    max-width: 27vw;
+  }
+  .wl-item {
+    width: 29vw;
+  }
+  .wl-item.wl-high .wl-seal {
+    height: 4rem;
+  }
+  .wl-item.wl-high .wl-body {
+    max-width: 24vw;
+  }
+}
+
+/* short laptop windows: less wall above the tables, so the words start higher */
+@media (max-height: 800px) and (min-height: 501px) and (min-aspect-ratio: 1/1) {
+  .wl-high {
+    top: 4.75rem;
+  }
+  .wl-top:has(.wl-h2) {
+    top: 4.5rem;
+  }
+  .wl-item.wl-high .wl-seal {
+    height: 3.5rem;
+  }
+  .wl-item.wl-high .wl-h3 {
+    margin-top: 0.5rem;
+  }
+  .wl-center .wl-body {
+    max-width: 23rem;
+  }
+}
+/* nearly square windows, like a tablet on its side */
+@media (max-aspect-ratio: 7/5) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  .wl-item:not(.wl-high) {
+    top: 6rem;
+    width: 27vw;
+  }
+  .wl-item .wl-seal {
+    height: 4.5rem;
+  }
+  .wl-wide .wl-h3 {
+    font-size: 2.4vw;
+  }
+}
+
 /* ——— type ——— */
+/* deeper than the studio's ink, to read on the green and blue walls */
+.wl:not([data-mode="flat"]) .wl-stage {
+  --color-ink: #1f3026;
+  color: var(--color-ink);
+}
+.wl[data-dusk] :is(.wl-stage, .wl-nav > a:first-child) {
+  --color-ink: #faf6ed;
+  color: var(--color-ink);
+}
 .wl-hero {
   inset: 0 auto 0 clamp(1.5rem, 5vw, 6.5rem);
   width: 40vw;
@@ -435,6 +514,12 @@ body:has(.wl) {
   .wl-h3 {
     font-size: 8vw;
   }
+  .wl-item {
+    width: auto;
+  }
+  .wl-item .wl-h3 {
+    font-size: min(12.5vw, 7.2svh);
+  }
   .wl-top {
     top: 5.5rem;
   }
@@ -450,10 +535,9 @@ body:has(.wl) {
     font-size: 7vw;
     text-wrap: balance;
   }
-  .wl-seal {
-    width: 3.5rem;
-    height: 3.5rem;
-    margin-left: -0.55rem;
+  .wl-seal,
+  .wl-item.wl-high .wl-seal {
+    height: 5.5rem;
   }
   .wl-card {
     --card: 78vw;
@@ -484,14 +568,25 @@ body:has(.wl) {
   .wl-h1 {
     margin: 2rem 0 0.75rem;
   }
+  /* both buttons on one line, or the headline is pushed up into the logo */
   .wl-actions {
+    flex-wrap: nowrap;
+    width: max-content;
     margin-top: 1rem;
+    gap: 0.5rem;
+  }
+  .wl-actions .wl-btn {
+    padding-inline: 1.1rem;
+    white-space: nowrap;
   }
   .wl-h2 {
     font-size: 1.75rem;
   }
   .wl-h3 {
     font-size: 1.5rem;
+  }
+  .wl-item .wl-h3 {
+    font-size: min(6vw, 13.5vh);
   }
   .wl-body {
     margin-top: 0.5rem;
@@ -503,7 +598,10 @@ body:has(.wl) {
     top: 3.5rem;
   }
   .wl-top:has(.wl-h2) {
-    top: 2.25rem;
+    top: 1.25rem;
+  }
+  .wl-item:not(.wl-high) {
+    top: 1.5rem;
   }
   /* between the ferns of the arch, and above the browser's bars */
   .wl-center {
@@ -522,9 +620,17 @@ body:has(.wl) {
     width: 36vw;
   }
   .wl-seal {
-    width: 3rem;
-    height: 3rem;
-    margin-left: -0.5rem;
+    height: 4rem;
+  }
+  .wl-item.wl-high .wl-seal {
+    height: 3.25rem;
+  }
+  .wl-item.wl-high .wl-h3 {
+    margin-top: 0.5rem;
+    font-size: min(6vw, 13.5vh);
+  }
+  .wl-item .wl-body {
+    margin-top: 0.5rem;
   }
 }
 
@@ -570,6 +676,12 @@ body:has(.wl) {
   }
   .wl-anchor {
     top: 0;
+  }
+  .wl-item .wl-seal {
+    height: 6.5rem;
+  }
+  .wl-beat .wl-body {
+    max-width: 27rem;
   }
   .wl-char,
   .wl-enter {
